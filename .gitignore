@@ -1,0 +1,38 @@
+# Unity
+Library/
+Temp/
+Logs/
+UserSettings/
+Builds/
+obj/
+*.csproj
+*.sln
+*.slnx
+.DS_Store
+.vscode/
+__pycache__/
+Tools/.venv/
+Geo/
+
+# Art is rebuilt by Tools/ (several GB), and the skater's body is Unity Asset Store content that may ship inside the game but not as files
+Assets/Pave/Art/
+Assets/Pave/Art.meta
+Assets/Pave/Resources/Skater.prefab*
+Assets/Pave/Resources/Marianne.prefab*
+Assets/Pave/Resources/P/
+Assets/Pave/Resources/P.meta
+Assets/ThirdParty/
+Assets/StreamingAssets/
+
+# The browser project copies these from the Mac project (Tools/web_sync.sh)
+Web/Library/
+Web/Temp/
+Web/Logs/
+Web/UserSettings/
+Web/Assets/Pave/
+Web/Assets/Pave.meta
+Web/Assets/StreamingAssets/
+Web/Assets/StreamingAssets.meta
+Web/Assets/Web/Tex/
+Web/Out/
+Web/Site/
