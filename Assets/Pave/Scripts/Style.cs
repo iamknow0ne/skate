@@ -6,11 +6,11 @@ public struct Form { public string name,note; public float squat,loadLean,popLea
   static Form F(string n,string t,float sq,float ll,float pl,float al,float dl,float pf,float pb,float af,float ab,float lf,float lb,float sp,float sy,float lh,float h,float pk,float lt,float ti,float ri)=>new Form{name=n,note=t,squat=sq,loadLean=ll,popLean=pl,airLean=al,landLean=dl,popF=pf,popB=pb,airF=af,airB=ab,landF=lf,landB=lb,split=sp,splay=sy,landHy=lh,hold=h,poke=pk,late=lt,tilt=ti,ride=ri};
   public static readonly Form[] All={
     //            squat load pop air land | hands at pop, in the air, on landing (front, back) | feet split, knees out | landing hips, how long he stays low | nose poke, front foot late, tilt
-    F("smooth",   "upright, wide feet, stands tall as he rolls away",  .46f,40,10,22,13, -.02f,.04f, -.03f,-.20f, -.40f,-.42f, 1.10f,1.0f, .70f,.12f, -8,.03f, 2,.87f),
-    F("compact",  "folds right down, hands low, stays low",            .42f,50,26,50,48, -.06f,-.02f,-.42f,-.38f, -.46f,-.42f,  .82f,.35f,.54f,.55f,-12,.03f, 6,.78f),
-    F("technical","arms thrown high, knees to the chest",              .51f,46,18,52,40,  .26f,.28f, -.25f,-.40f, -.36f,.02f,  1.00f,.6f, .61f,.24f,-14,.02f, 9,.82f),
-    F("loose",    "easy crouch, catches with the back foot first",     .56f,32,14,24,22, -.12f,.04f, -.16f,-.06f, -.30f,-.26f, 1.00f,.5f, .66f,.28f, -4,.10f, 3,.86f),
-    F("power",    "everything goes up, then a deep landing",           .44f,42, 5,46,44,  .46f,.44f,  .04f,-.22f, -.04f,.40f,  1.15f,.8f, .43f,.36f,-18,.02f, 4,.83f) };
+    F("smooth",   "upright, wide feet, stands tall as he rolls away",  .46f,40,10,22,13, -.02f,.04f, -.03f,-.20f, -.40f,-.42f, 1.10f,1.0f, .70f,.12f, -8,.03f, 2,.955f),
+    F("compact",  "folds right down, hands low, stays low",            .42f,50,26,50,48, -.06f,-.02f,-.42f,-.38f, -.46f,-.42f,  .82f,.35f,.54f,.55f,-12,.03f, 6,.925f),
+    F("technical","arms thrown high, knees to the chest",              .51f,46,18,52,40,  .26f,.28f, -.25f,-.40f, -.36f,.02f,  1.00f,.6f, .61f,.24f,-14,.02f, 9,.94f),
+    F("loose",    "easy crouch, catches with the back foot first",     .56f,32,14,24,22, -.12f,.04f, -.16f,-.06f, -.30f,-.26f, 1.00f,.5f, .66f,.28f, -4,.10f, 3,.955f),
+    F("power",    "everything goes up, then a deep landing",           .44f,42, 5,46,44,  .46f,.44f,  .04f,-.22f, -.04f,.40f,  1.15f,.8f, .43f,.36f,-18,.02f, 4,.945f) };
   public static int cur=0; public static string Use(int i){ cur=i; return Now.name; } public static Form Now=>All[Mathf.Clamp(cur,0,All.Length-1)];
   // free feet while the board flips: distance along the board and below the hips, over a 0.49 s pop
   static readonly float[] T={0,.04f,.09f,.14f,.19f,.25f,.31f};

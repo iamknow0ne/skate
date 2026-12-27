@@ -24,7 +24,7 @@ Timing reference: Adam Shomsky, "Skateology" ollie and kickflip, filmed at 1000 
 | Nose at the pop | 45 to 55 degrees | 32 | 46 (ollie), 54 (flips) |
 | Board level again | about 0.23 s | 0.30 s | 0.24 s |
 | Nose poke on the way down | up to 25 to 28 degrees | 3 | 4 to 18 by style, 27 if you hold the flick |
-| Kickflip starts / rotates for | 0.03 s / about 0.25 s | 0.055 s / up to 0.43 s | 0.035 s / about 0.25 s |
+| Kickflip starts / rotates for | 0.03 s / about 65 % of the flight | 0.055 s / up to 0.43 s | 0.035 s / 65 % of the flight |
 | Feet at their widest | about 80 cm apart | about 50 cm | 64 to 90 cm by style |
 | Landing | nearly straight legs, then sinks for about 0.25 s | already bent | same as footage |
 
@@ -46,14 +46,31 @@ Watched in half-second steps, by eye, in "Paul Rodriguez Ledge Fundamentals" (no
 | Standing | always on the board | after half a second the back foot steps down and the arms hang |
 | Falling | limp from the first moment | arms go out and knees fold, then the muscles let go over about 1.5 s |
 
-## Pushing and knees
+## Pushing, rolling and turning
 
-The first version slid the pushing foot back at a fixed 2.5 m/s and put it back on the board after every push. Now the foot plants on one spot of the ground and stays there while the board rolls past, drives until it leaves from the toes, swings through beside the board, and plants again. It steps back on when he stops pushing or reaches cruising speed (5.9 m/s; he starts again below 4.7). The hips turn forward and swing with the leg, and the arms swing against it. This was built from how a push works, not measured from a clip.
+Watched frame by frame (12 to 15 frames a second, angles and heights by eye from the picture, so within roughly 10 degrees and 5 cm):
+Paul Rodriguez in "Forecast" (pushes at 0:31 and 2:34, rolling at 2:05), "How to PUSH Like A Pro Skater" by Never Stop Improving (side view at 1:41, a run of pushes from the front at 1:42) and "Proper pushing form" by Ogden Sikel (1:43). Kickflip timing: Kelly Hart at 1000 frames a second (Adam Shomsky), assuming the usual 30 frames a second playback.
 
-Knees now point where the feet point, spread a little to the nose and tail, instead of both leaning to the toe side.
+| | source | before | now |
+|---|---|---|---|
+| Time between pushes | 0.94 s in the clip; a treadmill study plots about 30 to 75 foot strikes a minute at 8 to 14 km/h | 0.65 s | 0.95 s |
+| Foot on the ground | 0.15 to 0.2 s | 0.17 s | 0.12 to 0.32 s, by speed |
+| From toe-off back onto the board | 0.4 to 0.55 s | 0.32 s | 0.50 s |
+| Trailing foot | swings back about 0.7 to 1 m behind the standing foot, 0.3 to 0.55 m up | 0.6 m, 0.15 m | 0.85 m, 0.34 m |
+| Trunk lean | about 20 degrees at the plant, 35 to 45 after toe-off, upright between pushes | constant | 17, 37, 11 |
+| Standing leg | nearly straight between pushes | knee bent about 60 degrees | nearly straight |
+| Rolling | upright, legs almost straight, arms hanging | knees bent about 60 degrees, arms out | as in the footage |
+| Kickflip | one turn in about 0.26 s of a 0.40 s flight (65 %) | 50 % of the flight, then level | 65 % |
+| Turning | radius = wheelbase / (2 tan(steer)), tan(steer) = tan(axis angle) sin(tilt); the body must lean by atan(v^2 / g R) | up to 0.72 g, body upright, 178 degrees a second at walking pace | at most 0.42 g with the whole body leaning 23 degrees, radius never under 1.7 m, pivots at 83 degrees a second |
+
+The 0.42 g limit is a choice for comfortable carving, not a measurement. A lab study of 23 skaters gives average flights of 0.36 s for an ollie and 0.41 s for a kickflip; a full-power pop here lasts 0.51 s, which is a very good skater's.
+
+Knees point where the feet point, spread a little to the nose and tail.
 
 Rough ground (paving stones, courtyard slabs) now shakes him slightly, more at speed. The wheels keep spinning in the air and slow down on a grind.
 
 ## Still approximate
 
-Shove-its, spins and nollies reuse the kickflip and ollie study. The balance drift is random noise, not a measured rhythm.
+Shove-its (69 % of the flight), spins and nollies reuse the kickflip and ollie study. The balance drift is random noise, not a measured rhythm.
+
+Sources for the numbers: [skateboard propulsion study, 2007 abstract](https://www.academia.edu/67964356/Kinematic_analysis_and_muscular_activity_of_skateboard_propulsion_in_experienced_participants), [airtime lab study, 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13119854/), [truck geometry](https://blog.skate.ch/en/wiki/achsenhoehen-geometrie).
