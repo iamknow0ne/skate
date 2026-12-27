@@ -46,8 +46,14 @@ Watched in half-second steps, by eye, in "Paul Rodriguez Ledge Fundamentals" (no
 | Standing | always on the board | after half a second the back foot steps down and the arms hang |
 | Falling | limp from the first moment | arms go out and knees fold, then the muscles let go over about 1.5 s |
 
+## Pushing and knees
+
+The first version slid the pushing foot back at a fixed 2.5 m/s and put it back on the board after every push. Now the foot plants on one spot of the ground and stays there while the board rolls past, drives until it leaves from the toes, swings through beside the board, and plants again. It steps back on when he stops pushing or reaches cruising speed (5.9 m/s; he starts again below 4.7). The hips turn forward and swing with the leg, and the arms swing against it. This was built from how a push works, not measured from a clip.
+
+Knees now point where the feet point, spread a little to the nose and tail, instead of both leaning to the toe side.
+
 Rough ground (paving stones, courtyard slabs) now shakes him slightly, more at speed. The wheels keep spinning in the air and slow down on a grind.
 
 ## Still approximate
 
-Pushing keeps the first version's body movement. Shove-its, spins and nollies reuse the kickflip and ollie study. The balance drift is random noise, not a measured rhythm.
+Shove-its, spins and nollies reuse the kickflip and ollie study. The balance drift is random noise, not a measured rhythm.

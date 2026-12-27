@@ -17,15 +17,12 @@ html,body{margin:0;height:100%;background:#0e1321;overflow:hidden;overscroll-beh
 h1{font-weight:800;font-size:clamp(84px,17vw,240px);line-height:.8;margin:0 0 .16em -.03em;letter-spacing:-.01em}
 #bar{height:4px;background:#ffffff26;margin:18px 0 16px;max-width:720px}#bar i{display:block;height:100%;width:0;background:#e35438}
 #msg{min-height:1.5em}small{display:block;margin-top:14px;color:#f7f2e6a6;font-size:14px;max-width:760px}small a{color:inherit}
-#turn{position:fixed;inset:auto 0 14px;display:none;text-align:center;color:#f7f2e6;font:500 16px Barlow,sans-serif;pointer-events:none;text-shadow:0 1px 3px #000}
-body.phone.ready #turn{display:block}@media (orientation:landscape){body.phone.ready #turn{display:none}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="-1"></canvas>
 <div id="load"><h1>Pavé</h1><div id="msg">Street skateboarding on the real streets of Paris</div><div id="bar"><i></i></div>
 <small>Map data: <a href="https://opendata.paris.fr">Ville de Paris</a> (ODbL), © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), IGN BD TOPO (Licence Ouverte 2.0). Surfaces: Poly Haven (CC0). <a href="https://github.com/iamknow0ne/skate">Source</a></small></div>
-<div id="turn">Turn your phone sideways for more room</div>
 <script>
 const $=q=>document.querySelector(q),bar=$('#bar i'),msg=$('#msg'),V='{{{ PRODUCT_VERSION }}}';
 const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)); window.pavePhone=phone; if(phone) document.body.classList.add('phone');

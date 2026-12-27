@@ -1,7 +1,7 @@
 using UnityEngine; using System.Collections.Generic;
 namespace Pave {
 // The tee is live cloth from the ribs down and along the sleeves: it hangs from the shoulders, lies over the thighs and trails behind the movement.
-public class Tissu : MonoBehaviour { public static Tissu I; Cloth c; Transform root; Vector3 last; public static bool on=true; public static string Info="";
+public class Tissu : MonoBehaviour { public static Tissu I; Cloth c; Transform root; Vector3 last; public static bool on=true; public static string Info=""; public static void Off(){ if(I&&I.c) I.c.enabled=false; } // a slow machine keeps the plain shirt
   public static void Dress(Transform root,System.Func<string,Transform> B){ I=null; if(!on) return; foreach(var r in root.GetComponentsInChildren<SkinnedMeshRenderer>()) if(r.name=="tee"){ var t=r.gameObject.AddComponent<Tissu>(); t.root=root; I=t; t.Make(r,B); } }
   // tapered limbs and trunk, sized from the trousers and body meshes (bind pose, metres)
   SphereCollider Ball(Transform b,Vector3 p,float rad){ var g=new GameObject("cloth_"+b.name); g.layer=L.Body; g.transform.SetParent(b,true); g.transform.position=p; var s=b.lossyScale; g.transform.localScale=new Vector3(1/s.x,1/s.y,1/s.z); var k=g.AddComponent<SphereCollider>(); k.isTrigger=true; k.radius=rad; return k; }

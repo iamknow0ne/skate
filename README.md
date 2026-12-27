@@ -25,7 +25,7 @@ Open `Builds/Pave.app`, or open the project in Unity, load `Assets/Pave/Scenes/P
 | Marker: set; return | D-pad down; up | T; R |
 | Slow motion; camera; replay | R1; R3; Create | F; C; Tab |
 
-On a phone: the left thumb steers, pushes (up) and brakes (down); the right thumb is the flick stick.
+On a phone: the left thumb steers, pushes (up) and brakes (down). The right thumb crouches him while it rests on the screen, and the swipe names the trick: up for an ollie, up-left kickflip, up-right heelflip, sideways shove-it, down-right then up-left 360 flip. Manual, Grab and Slide are buttons. Phones run without the live cloth shirt.
 
 ## What is real and what is made
 - **From the survey:** kerbs, pavements, crossings, building outlines and storeys, spot heights, the six steps of the square's terrace, tree positions and heights, bollards, benches, lamps, traffic lights, footbridges, canal, metro stairs, street-name plaques, and the kind of shop at each address.
