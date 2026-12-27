@@ -71,3 +71,14 @@ To rebuild it (needs Unity's Web Build Support):
 ## How he moves
 
 Settings, Style picks one of five ways of skating: smooth, compact, technical, loose, power. The timings and poses come from slow-motion footage; [docs/motion.md](docs/motion.md) says which, and what is still approximate.
+
+## Tricks
+
+The full list with its controls is in the game, under Menu > Tricks.
+
+- **Flat:** ollie, nollie, kickflip, heelflip, varials, hardflip, inward heelflip, 360 flip, laser flip, 180/360/540 shove-its, impossible, double and triple flips, nightmare flip, late flips and late shove-its, no comply, boneless. All of them switch, fakie and nollie.
+- **With a turn:** 180, 360, half cab, caballerial, bigspin, bigger spin, gazelle, bigflip, body varials.
+- **Edges:** 50-50, 5-0, nosegrind, smith, feeble, crooked, overcrook, salad, suski, willy, noseslide, tailslide, boardslide, lipslide, bluntslide, nosebluntslide, slappies.
+- **Others:** nine grabs, manual, nose manual, powerslide, wallride.
+
+Not in: darkslide, primo, casper, hippy jump, one-wheel manuals.

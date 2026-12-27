@@ -74,3 +74,29 @@ Rough ground (paving stones, courtyard slabs) now shakes him slightly, more at s
 Shove-its (69 % of the flight), spins and nollies reuse the kickflip and ollie study. The balance drift is random noise, not a measured rhythm.
 
 Sources for the numbers: [skateboard propulsion study, 2007 abstract](https://www.academia.edu/67964356/Kinematic_analysis_and_muscular_activity_of_skateboard_propulsion_in_experienced_participants), [airtime lab study, 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13119854/), [truck geometry](https://blog.skate.ch/en/wiki/achsenhoehen-geometrie).
+
+## Every flip trick has its own movement
+
+Before, all the flips borrowed the kickflip. Each family now has its own nose-angle curve (`pV` in `Skate.cs`), its own
+foot paths (`Fx`...`Bz` in `Style.cs`) and its own catch time (`pC`). They were read by eye, frame by frame, from Adam
+Shomsky's "Skateology" films, shot at 1000 frames a second. Expect errors of about 10 degrees, 5 cm and 5 % of a flight.
+
+| Trick | What the film shows | Caught at |
+|---|---|---|
+| Kickflip | nose 45 degrees, level by 60 % of the flight; front foot kicks far out in front | 66 % |
+| [Heelflip](https://www.youtube.com/watch?v=ggvnTbBPh-E) | nose stays near 40 degrees until half way | 76 % |
+| [Pop shove-it](https://www.youtube.com/watch?v=xvaNfjEY2hc), [frontside](https://www.youtube.com/watch?v=HBDCAhZnS4I) | board nearly upright at first, turning in front of the shins; both feet close together above it | 72 % |
+| [Varial kickflip](https://www.youtube.com/watch?v=X0dxKbJ08d4) | board stays 60 to 70 degrees steep until half way, legs wide apart | 77 % |
+| [Hardflip](https://www.youtube.com/watch?v=aMCuW4PdoDQ) | board stands upright between the legs, front foot swings out and round it | 77 % |
+| [360 flip](https://www.youtube.com/watch?v=QuOcEBS8Qfk) | back leg hangs straight for half the flight, front foot waits high in front | 80 % |
+| [Double kickflip](https://www.youtube.com/watch?v=-cjh0INfn0M) | nose dips below level before the catch | 82 % |
+| [Impossible](https://www.youtube.com/watch?v=tT5dlPf4tVs) | board goes end over end round the back foot, which never leaves it | 80 % |
+| [No comply 180](https://www.youtube.com/watch?v=N07q3OJTt7E) | front foot stands on the ground for about 0.22 s, the board stands up against the back leg | - |
+| [Backside bigspin](https://www.youtube.com/watch?v=fBig3TDFDJ4) | shoulders wind up before the pop and lead the turn | 72 % |
+| [Noseblunt slide](https://www.youtube.com/watch?v=MUzGlVUmb7w) | board 45 to 60 degrees, back wheels up on the edge, body upright over the lower foot | - |
+
+In the shove-it family the board turns about the vertical while its nose is still up, so the end that was up in front
+finishes up behind him. The game used to turn it flat inside the tilt, which looked wrong.
+
+The boneless, wallride, grabs and the smith, feeble, salad, suski, willy and overcrook grinds follow the usual
+definitions of those tricks. They were not measured from film.
