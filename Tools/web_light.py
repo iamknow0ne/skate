@@ -32,6 +32,6 @@ def det(src,dst,sc,nrm):
     if nrm: x,y=p[...,3]*2-1,p[...,1]*2-1; z=np.sqrt(np.clip(1-x*x-y*y,0,1)); Image.fromarray(((np.stack([x,y,z],-1)*.5+.5)*255).astype(np.uint8)).save(dst+'_dn.png')
 T='Web/Assets/Web/Tex/'; os.makedirs(T,exist_ok=True); G='Assets/Pave/Art/'
 import glob
-for n,sc,nr in (('patine_det_m',1.5,0),('serge_det_m',.8,1),('maille_det_m',.8,1)):
+for n,sc,nr in (('patine_det_m',1.3,0),('serge_det_m',.8,1),('maille_det_m',.8,1)):
     q=glob.glob(G+'**/'+n+'.png',recursive=True); print(n,q); det(q[0],T+n[:-6],sc,nr)
 c=cv2.resize(a.astype(np.float32),(64,32),interpolation=cv2.INTER_AREA); c=np.minimum(c,1.0); open(D+'/coarse.txt','w').write('\n'.join(' '.join('%.4f'%x for x in r.reshape(-1)) for r in c))
