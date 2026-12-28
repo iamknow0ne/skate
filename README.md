@@ -64,13 +64,14 @@ To rebuild it (needs Unity's Web Build Support):
 - IGN BD TOPO, Licence Ouverte 2.0.
 - © OpenStreetMap contributors, ODbL.
 - Poly Haven textures and models, CC0.
+- Body movement: adapted from [RoMo-SMPL](https://huggingface.co/datasets/RoMoDataset/RoMo-SMPL) by its authors, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). **Non-commercial use only**: to sell the game, `Assets/Pave/Resources/moves.bytes` has to be replaced.
 - The skater's body is from "Adventure Character" by Maksim Bugrimov (Unity Asset Store). Its licence allows shipping it inside the game, not sharing the raw files, so `Assets/Pave/Art` and `Resources/Skater.prefab` are not in this repository. Without them the project opens but has no skater.
 - Barlow Condensed, © The Barlow Project Authors, SIL Open Font License 1.1 (browser version; arrows and tick added).
 - Sounds are synthesised by `Tools/sound.py`.
 
 ## How he moves
 
-Settings, Style picks one of five ways of skating: smooth, compact, technical, loose, power. The timings and poses come from slow-motion footage; [docs/motion.md](docs/motion.md) says which, and what is still approximate.
+His body plays back real skaters' movement, recovered from public video (RoMo-SMPL dataset); the board's path in each trick was measured from slow-motion footage. Settings, Style picks one of five ways of handling the board: smooth, compact, technical, loose, power. [docs/motion.md](docs/motion.md) says which, and what is still approximate.
 
 ## Tricks
 

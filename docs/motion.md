@@ -1,8 +1,37 @@
 # Where the movement comes from
 
-The skater is animated by code, not by motion capture. The timings and poses were read off public slow-motion
-footage, watched frame by frame, partly with Apple's body-pose detector (`Tools/pose.swift`) and partly by eye.
-It is a close study of how these skaters move, not a copy of their exact motion.
+**The body (since 28 December 2026) plays back real skaters' recorded movement.** Hips, spine, head, arms and legs come from
+15 clips of the [RoMo-SMPL](https://huggingface.co/datasets/RoMoDataset/RoMo-SMPL) dataset: 3D body motion that its authors
+recovered from ordinary public videos with a method called GVHMR, at 30 frames a second. It is not studio motion capture, and
+the dataset does not name the skaters.
+
+Licence of that data: **Creative Commons BY-NC 4.0**. The game may be shared for free with this credit. It may not be sold, or
+otherwise used commercially, with these clips in it. `Assets/Pave/Resources/moves.bytes` is adapted from the dataset:
+`Tools/moves.py` picks the clips, smooths them, turns them all to a regular stance in the board's axes and marks the pop and the landing.
+
+| Used for | Clips (dataset row) |
+|---|---|
+| Kickflips, heelflips, 360 flips, varials | kick1 18174, kick2 52159, kick3 39230 |
+| Ollies, spins, late flips | ollie1 39225, ollie2 39236, ollie4 31023; ollie3 28956 for long flights |
+| Shove-its | shuv1 47257, shuv2 17944 |
+| Grinds, slides, powerslide | grind1 41572, grind2 34127 |
+| Rolling, standing, turning, manuals | ride1 15262, ride2 2278, bal 45155 |
+| Pushing and the foot brake | push 17891 |
+
+What still comes from the game, on top of the clips:
+
+- the board: real physics and, for each trick, the path measured from slow-motion footage (below);
+- the feet when they are on the board, the pushing foot while it is on the ground, and a hand holding the board;
+- the lean in turns, shoulders winding up before a spin, a deeper dip after a big drop, looking where he is going.
+
+Limits: a trick without its own clip borrows the nearest one (a heelflip uses kickflip clips, for example). Goofy, switch and nollie are
+mirrored. Hands and fingers are not in the data. Clips are stretched to fit the flight time. Grabs, no complies, bonelesses and
+impossibles are a clip plus a hand or foot placed by code.
+
+The rest of this page is the earlier study of footage. It still sets the board's motion, the foot timing and the numbers in the
+tables; the poses of the upper body described in it have been replaced by the clips.
+
+## The five styles
 
 | Style in the menu | Shaped on | Clip | How it was read |
 |---|---|---|---|
