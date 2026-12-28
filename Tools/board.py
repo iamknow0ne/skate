@@ -4,7 +4,7 @@ import numpy as np,struct,os,sys,math
 from scipy.ndimage import gaussian_filter as gf,map_coordinates as mc
 D=os.path.dirname(os.path.abspath(__file__)); D=D if os.path.exists(D+'/../Assets/Pave') else '/Users/hostin/vibecoding/Pave/Tools'; ART=D+'/../Assets/Pave/Art/Tex/'; OUT=os.environ.get('BOARD_OUT',D+'/../Assets/StreamingAssets/City/board.bin')
 sst=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
-HL,HW,YB,TH=.4073,.1015,.0797,.0110; AX,BC=.181,.190; WR=.026; H=YB-WR   # H: axle to the top of the baseplate
+HL,HW,YB,TH=.4077,.1021,.0797,.0110; AX,BC=.181,.190; WR=.026; H=YB-WR   # H: axle to the top of the baseplate
 # ---------- shapes of the deck
 def halfw(z):
     a=np.abs(z); p=np.where(z>0,2.55,2.40); t=np.clip((a-.258)/(HL-.258),0,1); return HW*np.clip(1-t**p,0,1)**(1/2.08)-.0012*(1-sst(.03,.20,a))
