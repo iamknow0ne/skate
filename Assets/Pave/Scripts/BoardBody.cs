@@ -16,7 +16,7 @@ public struct Dq { public double w,x,y,z; public Dq(double a,double b,double c,d
 
 public class BoardBody {
   // ---------- shape and mass (metres, kilograms); the same curves as Tools/board.py
-  public const double HL=.402,HW=.103,YB=.0795,TH=.0112,WBh=.181,TRh=.098,WRad=.026,WW=.0162,M=2.8;
+  public const double HL=.4065,HW=.1015,YB=.0797,TH=.0110,WBh=.181,TRh=.098,WRad=.026,WW=.0162,M=2.8;
   static double St(double a,double b,double x){ double t=Math.Min(1,Math.Max(0,(x-a)/(b-a))); return t*t*(3-2*t); }
   public static double Half(double z){ double a=Math.Abs(z); if(a<.262) return HW-.0015*(1-St(.05,.22,a)); double t=Math.Min(1,(a-.262)/(HL-.262)); return HW*Math.Pow(Math.Max(0,1-Math.Pow(t,2.45)),1/2.1); }
   public static double Under(double x,double z){ double a=Math.Abs(z),con=.0088*Math.Pow(Math.Min(1,Math.Abs(x)/HW),2.3)*(1-St(.19,.30,a)*.75),s=a-.196,k=0; if(s>0){ double R=.10,am=(z>0?20.5:21.5)*Math.PI/180,l=R*Math.Sin(am); k=s<l?R-Math.Sqrt(Math.Max(0,R*R-s*s)):R*(1-Math.Cos(am))+(s-l)*Math.Tan(am); } return YB+con+k; }
@@ -28,7 +28,7 @@ public class BoardBody {
   static BoardBody(){ var P=new System.Collections.Generic.List<D3>(); var W=new System.Collections.Generic.List<double>(); double md=1.42,sum=0; int n0; // deck, glue and grip
     for(int i=0;i<60;i++) for(int j=0;j<14;j++){ double z=-HL+(i+.5)/60*2*HL,h=Half(z),x=-h+(j+.5)/14*2*h; P.Add(new D3(x,Under(x,z)+TH/2,z)); W.Add(h); sum+=h; } n0=W.Count; for(int i=0;i<n0;i++) W[i]*=md/sum;
     foreach(int s in new[]{-1,1}){ // trucks .46 kg each with bolts: baseplate, hanger, axle; wheels .115 kg with bearings
-      for(int j=-2;j<3;j++){ P.Add(new D3(j*.012,YB-.010,s*(WBh+.012))); W.Add(.17/5); } for(int j=-4;j<5;j++){ P.Add(new D3(j*.0155,WRad+.006,s*WBh)); W.Add(.21/9); } for(int j=-4;j<5;j++){ P.Add(new D3(j*.0235,WRad,s*WBh)); W.Add(.08/9); }
+      for(int j=-2;j<3;j++){ P.Add(new D3(j*.012,YB-.010,s*(WBh+.009))); W.Add(.17/5); } for(int j=-4;j<5;j++){ P.Add(new D3(j*.0155,WRad+.006,s*WBh)); W.Add(.21/9); } for(int j=-4;j<5;j++){ P.Add(new D3(j*.0235,WRad,s*WBh)); W.Add(.08/9); }
       foreach(int e in new[]{-1,1}) for(int k=0;k<8;k++){ double a=k*Math.PI/4; P.Add(new D3(e*TRh,WRad+.0165*Math.Sin(a),s*WBh+.0165*Math.Cos(a))); W.Add(.115/8); } }
     double m=0,cy=0; for(int i=0;i<P.Count;i++){ m+=W[i]; cy+=W[i]*P[i].y; } Cy=cy/m; double ix=0,iy=0,iz=0; for(int i=0;i<P.Count;i++){ var p=P[i]; double y=p.y-Cy; ix+=W[i]*(y*y+p.z*p.z); iy+=W[i]*(p.x*p.x+p.z*p.z); iz+=W[i]*(p.x*p.x+y*y); } I=new D3(ix,iy,iz)*(M/m);
     // tail on the ground: turn about the back axle until the lowest point of the tail is level with the bottom of the wheels
