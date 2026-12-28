@@ -3,7 +3,7 @@ namespace Pave {
 // The board while his feet let it go: the solved flight of BoardBody, mirrored for goofy, switch and nollie, then the catch.
 public partial class Skate {
   BoardBody fp; public bool fly; Quaternion fq=Quaternion.identity; float fyaw,flT0,setT=9,fhc; Vector3 foff,foff0,rho,rhoV,setP,setV; int fsx=1,fsz=1; uint flips; readonly Vector3[] ftL=new Vector3[2];
-  public static string LastFlight=""; public BoardBody Flight=>fp;
+  public static string LastFlight=""; public static string FlightInfo()=>LastFlight; public BoardBody Flight=>fp;
   // canonical (regular, off the tail) to this skater
   Vector3 Cv(D3 a)=>new Vector3((float)a.x*fsx,(float)a.y,(float)a.z*fsz); Vector3 Cw(D3 a)=>new Vector3((float)a.x*fsz,(float)a.y*fsx*fsz,(float)a.z*fsx); Quaternion Cq(Dq a)=>new Quaternion((float)a.x*fsz,(float)a.y*fsx*fsz,(float)a.z*fsx,(float)a.w);
   // solving takes a few milliseconds, so it is done while he winds up (the last flight of each kind is where the next search starts); if the real pop turns out different it is solved again
@@ -16,7 +16,7 @@ public partial class Skate {
     System.Threading.Tasks.Task.Run(a);
 #endif
   }
-  float Hold(float fold,float left)=>Mathf.Max(liftTo,fold*Mathf.Lerp(.55f,1,SS(.02f,.185f,left)))+.012f;
+  float Hold(float fold,float left)=>Mathf.Max(liftTo+.012f,fold*Mathf.Lerp(.55f,1,SS(.02f,.185f,left))-.022f);
   BoardBody.Job Order(Pop p,float air,float fold,out float tc){ Flips(p,air); tc=flipDelay+flipDur; return BoardBody.Make(Fam(p),-p.flip,p.shuv,tc,Hold(fold,air-tc),p.snap,(flips+1)*7919u+(uint)(Mathf.Clamp01(p.snap)*977)+(uint)(Mathf.Clamp01(p.power)*331)); }
   void Presolve(Pop p){
 #if !PAVE_WEB

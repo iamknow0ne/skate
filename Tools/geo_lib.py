@@ -113,3 +113,18 @@ class Bag:
         with open(path,'wb') as f:
             f.write(struct.pack('<i',len(s.edges)))
             for k,p in s.edges: f.write(struct.pack('<ii',k,len(p))+p.astype('<f4').tobytes())
+class BagHD(Bag):
+    """The Mac game's meshes: two more channels. uv1 = (height above the pavement, 0..1 up to the moulding above), colour = (tint, free, streak source, stone work) in bytes."""
+    tone=(0,0,2); base=0.; o1=None; oc=None
+    def add(s,mat,V,Nn,U,T,key=None):
+        V=np.asarray(V,np.float32); n=len(V); c=key if key is not None else V.mean(0); k=(int(c[0]//TILE),int(c[2]//TILE),mat); L=s.d.setdefault(k,[[],[],[],[],0,[],[]])
+        L[0].append(V);L[1].append(np.asarray(Nn,np.float32));L[2].append(np.asarray(U,np.float32));L[3].append(np.asarray(T,np.int32).reshape(-1,3)+L[4]);L[4]+=n
+        L[5].append(np.asarray(s.o1,np.float32) if s.o1 is not None else np.stack([V[:,1]-s.base,0*V[:,1]],1).astype(np.float32)); L[6].append(np.clip(np.asarray(s.oc,float)*255+.5,0,255).astype(np.uint8) if s.oc is not None else np.tile(np.array([s.tone[0],s.tone[1],0,s.tone[2]],np.uint8),(n,1))); s.o1=s.oc=None
+    @staticmethod
+    def pack(L): V,Nn,U,T=map(np.concatenate,L[:4]); return struct.pack('<ii',len(V),len(T)*3)+V.astype('<f4').tobytes()+Nn.astype('<f4').tobytes()+U.astype('<f4').tobytes()+np.concatenate(L[5]).astype('<f4').tobytes()+np.concatenate(L[6]).tobytes()+T.astype('<i4').tobytes(),len(T)
+    def save(s,path):
+        nt=0
+        with open(path,'wb') as f:
+            f.write(struct.pack('<i',len(s.d)))
+            for k in sorted(s.d): b=k[2].encode(); q,t=s.pack(s.d[k]); nt+=t; f.write(struct.pack('<iii',k[0],k[1],len(b))+b+q)
+        return len(s.d),nt

@@ -287,7 +287,7 @@ for x in xs:
 n=min(map(len,ex)); grid('beton',lambda i,j:ex[i][j][:3],lambda i,j:ex[i][j][3:],lambda i,j:(ex[i][j][0],ex[i][j][2]),len(ex),n,CO,lambda i,j:plan(ex[i][j][0],ex[i][j][2])); zx=ex[0][0][2]
 cheek([q[:3] for q in ex[0]],2,-1,lambda z:gnd(XB0,z)-.1); cheek([q[:3] for q in ex[-1]],2,1,lambda z:gnd(XB1,z)-.1)
 ZF=fe[0][2]; ZE=17.2; xf=lin(fe[0][0],XS,.9); sm=lambda k:k; FY=[gt(x,ZF) for x in xf]; FY[0]=fe[0][1]
-zz=[ZF+(ZE-ZF)*j/6 for j in range(7)]; fy_=lambda i,j:FY[i]+(S-FY[i])*sm(j/6); grid('beton',lambda i,j:(xf[i],fy_(i,j),zz[j]),lambda i,j:(0,1,-(S-FY[i])/(ZE-ZF)),lambda i,j:(xf[i],zz[j]),len(xf),7,CO,lambda i,j:plan(xf[i],zz[j])); wall('beton',[(x,y,ZF) for x,y in zip(xf,FY)],low,(0,0,-1))
+zz=[ZF+(ZE-ZF)*j/6 for j in range(7)]; zz[-1]+=.003; fy_=lambda i,j:FY[i]+(S-FY[i])*sm(j/6); grid('beton',lambda i,j:(xf[i],fy_(i,j),zz[j]),lambda i,j:(0,1,-(S-FY[i])/(ZE-ZF)),lambda i,j:(xf[i],zz[j]),len(xf),7,CO,lambda i,j:plan(xf[i],zz[j])); wall('beton',[(x,y,ZF) for x,y in zip(xf,FY)],low,(0,0,-1))
 xk=fe[0][0]; sl=box(XE,ZE,XS-GB,ZB-GB); gone=[box(-3,0,xk,20.2),box(-3,20.2,xk,ZP1),box(-3,ZP1,f16,ZQ1),box(-3,ZQ1,XR1+.5,36),box(-3,36,RP[-1][0],ZB),box(f12,26.2,30,35.8)]
 sl=sl.union(box(XS-GB,ZE,XS,26.2)).difference(unary_union(gone))
 sl=sl.union(box(xk-.8,20.2,xk+.001,25.)).difference(box(-3,24.5,xe+.45,25.)).difference(box(-3,20.2,XP1+TD*5-.0,24.5))  # up to the last riser
@@ -333,10 +333,10 @@ LT=[]; mast(XW+.45,ZB-.45,DK,6.,135.); mast(27.55,38.85-.6,S,6.6,230.)
 # ---------- flat pictures laid on the walls: posters, tags, stickers, rust and water. Atlas cells are set in park_tex.py
 DC=[]  # cell, centre, right, up, width, height
 def deca(cell,p,nrm,w,h_,roll=0.,off=.003):
-    n=np.array(nrm,float); n/=np.linalg.norm(n); up=np.array([0,1.,0]) if abs(n[1])<.9 else np.array([0,0,1.]); r=np.cross(n,up); r/=np.linalg.norm(r); r=-r; up=np.cross(n,r)*1.; up*=np.sign(up@np.array([0,1,.001])); a=radians(roll); r2=r*cos(a)+up*sin(a); u2=-r*sin(a)+up*cos(a); o=np.array(p,float)+n*off
+    n=np.array(nrm,float); n/=np.linalg.norm(n); up=np.array([0,1.,0]) if abs(n[1])<.9 else np.array([0,0,1.]); r=np.cross(n,up); r/=np.linalg.norm(r); up=np.cross(n,r)*1.; up*=np.sign(up@np.array([0,1,.001])); a=radians(roll); r2=r*cos(a)+up*sin(a); u2=-r*sin(a)+up*cos(a); o=np.array(p,float)+n*off
     x0,y0,x1,y1=CELL[cell]; v=[o-r2*w/2-u2*h_/2,o+r2*w/2-u2*h_/2,o+r2*w/2+u2*h_/2,o-r2*w/2+u2*h_/2]; add('tags',v,[n]*4,[(x0,1-y1),(x1,1-y1),(x1,1-y0),(x0,1-y0)],[0,1,2,0,2,3])
 g8=lambda x,y,w=1,h=1:(x/8,y/8,(x+w)/8,(y+h)/8)
-CELL=dict(tag0=g8(0,0,3,1.5),tag1=g8(3,0,2.5,1.5),tag2=g8(5.5,0,2.5,1.5),tag3=g8(0,1.5,2,1.5),tag4=g8(2,1.5,2,1.5),piece=g8(4,1.5,4,1.75),post0=g8(0,3.25,1.25,1.75),post1=g8(1.25,3.25,1.25,1.75),post2=g8(2.5,3.25,1.25,1.75),regle=g8(3.75,3.25,1,2.25),drain=g8(5,3.5,1,1),st0=g8(6,3.5,.5,.5),st1=g8(6.5,3.5,.5,.5),st2=g8(7,3.5,.5,.5),st3=g8(7.5,3.5,.5,.5),st4=g8(6,4,.5,.5),st5=g8(6.5,4,.5,.5),st6=g8(7,4,1,.5),rust0=g8(0,5.75,.75,2),rust1=g8(.75,5.75,.75,2),rust2=g8(1.5,5.75,1,2),eau0=g8(2.5,5.75,1.5,2),eau1=g8(4,5.75,1.5,2),eau2=g8(5.5,5.75,1.5,2),ring=g8(7,5.75,1,1),moss=g8(7,6.75,1,1))
+CELL=dict(tag0=g8(0,0,3,1.5),tag1=g8(3,0,2.5,1.5),tag2=g8(5.5,0,2.5,1.5),tag3=g8(0,1.5,2,1.5),tag4=g8(2,1.5,2,1.5),piece=g8(4,1.5,4,1.75),post0=g8(0,3.25,1.25,1.75),post1=g8(1.25,3.25,1.25,1.75),post2=g8(2.5,3.25,1.25,1.75),regle=g8(3.75,3.25,1,2.25),drain=g8(5,3.5,1,1),st0=g8(6,3.5,.5,.5),st1=g8(6.5,3.5,.5,.5),st2=g8(7,3.5,.5,.5),st3=g8(7.5,3.5,.5,.5),st4=g8(6,4,.5,.5),st5=g8(6.5,4,.5,.5),st6=g8(7,4,1,.5),rust0=g8(0,5.75,.75,2),rust1=g8(.75,5.75,.75,2),rust2=g8(1.5,5.75,1,2),eau0=g8(2.5,5.75,1.5,2),eau1=g8(4,5.75,1.5,2),eau2=g8(5.5,5.75,1.5,2),ring=g8(7,5.75,1,1),moss=g8(7,6.75,1,1),cire=g8(5,4.62,3,.88))
 rs=np.random.RandomState(11); w_n,w_s,w_e,w_w=(0,0,1),(0,0,-1),(1,0,0),(-1,0,0)
 deca('drain',(AX,DK-DA,AZ),(0,1,0),.32,.32,0,.0025)
 # west wall (towards the terrace), 28.5 to 39
@@ -359,6 +359,11 @@ for p in ((x0+.35,S,FRL[2]),((x0+x1)/2,S,FRL[2]),(x1-.35,S,FRL[2]),(XP1-.55,M,zr
 for z,hh in ((LA[2],LA[4]),): 
     for x in (13.7,15.4,16.6): deca('st%d'%rs.randint(6),(x,S+.17,z-.0015),w_s,.09,.09,rs.uniform(-20,20))
 deca('st6',(LB[0]+2.2,S+.2,LB[2]-.0015),w_s,.2,.1,4); deca('st2',(LB[0]+5.6,S+.24,LB[2]-.0015),w_s,.1,.1,-9)
+# wax and rubber rubbed along the ledges, on top and down the face
+def waxed(xa,xb,z,y,s,up_=.13,dn=.10,k0=.052):
+    x=xa
+    while x<xb-.3: l=min(xb-x,rs.uniform(1.3,2.4)); deca('cire',(x+l/2,y,z+s*(k0+up_/2)),(0,1,0),l,up_*rs.uniform(.8,1.3),180 if s>0 else 0,.0021); deca('cire',(x+l/2,y-k0-dn/2,z),(0,0,-s),l,dn*rs.uniform(.8,1.4),180,.0021); x+=l*rs.uniform(.92,1.05)
+waxed(LA[0]+.15,LA[1]-.15,LA[2],S+LA[4],1); waxed(LA[0]+.4,LA[1]-.4,LA[3],S+LA[4],-1); waxed(LB[0]+.4,LB[1]-.5,LB[2],S+LB[4],1); waxed(XP1-1.1,XP1-.05,24.5,M+ho,1,k0=.01); waxed(PD[0]+.3,PD[1]-.3,PD[2],S+PD[4],1,.10,.05,.008); waxed(PD[0]+.3,PD[1]-.3,PD[3],S+PD[4],-1,.10,.05,.008)
 # the sign at the way in
 px,pz=27.45,15.7; yb_=S-.02; pipe('galva',[(px,yb_,pz-.24),(px,yb_+2.05,pz-.24)],.024,10); pipe('galva',[(px,yb_,pz+.24),(px,yb_+2.05,pz+.24)],.024,10); bx('noir_mat',px-.012,px+.004,yb_+.75,yb_+2.,pz-.31,pz+.31,None,.002); deca('regle',(px-.012,yb_+1.375,pz),w_w,.55,1.2375,0,.002); BXS.append((np.array([px,yb_+1.,pz]),(.08,2.1,.62),0))
 for i,(q,h_) in enumerate((((XW+.45,DK+1.3,ZB-.45),0),((27.55,S+1.45,38.25),0))): 

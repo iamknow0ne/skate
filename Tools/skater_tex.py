@@ -20,13 +20,14 @@ sst=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
 n=512; Y,X=np.mgrid[0:n,0:n]/n
 tw=np.sin(2*np.pi*(X*20+Y*20))*.7+np.sin(2*np.pi*X*40)*.25+noise(n,n,[1.2,4],1)*.35; detail(S+'serge_det_m.png',tw,.55,.10,.03)
 kn=np.abs(np.sin(2*np.pi*X*16))**.6*(.75+.25*np.cos(2*np.pi*(Y*22+np.abs(((X*32)%2)-1)*.5)))+noise(n,n,[1.4,5],2)*.10; detail(S+'maille_det_m.png',kn,1.5,.055,.02)
-# --- denim, washed black. The scanned folds stay, the oversized weave goes; ridges are worn pale, hollows stay dark
+# --- denim, washed black. Only the large folds of the scan stay (its dense creases read as zebra stripes in the shade); the cloth itself folds in RiderPants.cs
 nm=np.asarray(Image.open(S+'skater_denim_n.png' if not os.path.exists(S+'src_denim_n.png') else S+'src_denim_n.png').convert('RGB'),np.float32)/255*2-1
 if not os.path.exists(S+'src_denim_n.png'): Image.open(S+'skater_denim_n.png').save(S+'src_denim_n.png'); Image.open(S+'skater_denim_d.png').save(S+'src_denim_d.png')
-ns=np.dstack([gf(nm[...,k],2.6) for k in range(3)]); ns/=np.linalg.norm(ns,axis=2,keepdims=True)+1e-6; rgb(S+'skater_denim_n.png',ns*np.array([1.15,1.15,1])/np.linalg.norm(ns*np.array([1.15,1.15,1]),axis=2,keepdims=True)*.5+.5)
-div=(np.roll(ns[...,0],-3,1)-np.roll(ns[...,0],3,1))-(np.roll(ns[...,1],-3,0)-np.roll(ns[...,1],3,0)); cav=gf(div,1.6)+gf(div,6)*1.6; cav/=np.percentile(np.abs(cav),92); cav=np.clip(cav,-1.4,1.4)
-old=np.asarray(Image.open(S+'src_denim_d.png').convert('L'),np.float32)/255; fade=np.clip(gf(old,14)*7.5,0,1); H=2048; slub=gf(np.random.RandomState(3).normal(size=(H,H)).astype(np.float32),(26,.8)); slub/=slub.std(); slub2=gf(np.random.RandomState(4).normal(size=(H,H)).astype(np.float32),(.8,22)); slub2/=slub2.std(); mot=noise(H,H,[90,28,9],5)
-L=.118+.105*fade+.052*np.clip(cav,0,1.4)-.030*np.clip(-cav,0,1.4)+slub*.0032+slub2*.0022+mot*.009; L=np.clip(L*1.55+.035,.07,.50); rgb(S+'skater_denim_d.png',L[...,None]*np.array([.985,1.0,1.055])); mask(S+'skater_denim_m.png',np.clip(1+cav*.30,.45,1),np.clip(.20+cav*.04,0,1))
+big=np.dstack([gf(nm[...,k],(6.5,10)) for k in range(2)]); mag=np.hypot(big[...,0],big[...,1]); keep=np.clip((gf(mag,12)-.11)/.12,0,1)**1.5; bad=np.clip(gf((np.hypot(gf(nm[...,0],2.2),gf(nm[...,1],2.2))>.62).astype(np.float32),12)*5-.25,0,1); keep=gf(keep,7)*(1-bad); fold=np.dstack([big[...,k]*keep*1.35+gf(nm[...,k]*(1-bad),(20,30))*2.2*(1-bad) for k in range(2)]); fine=np.dstack([gf(nm[...,k],2.2)-gf(nm[...,k],7) for k in range(2)]); hi=np.hypot(fine[...,0],fine[...,1]); fine*=(.10+.25*gf(np.clip(hi/.35-.6,0,1),4))[...,None]
+ns=np.dstack([fold+fine,np.ones(nm.shape[:2],np.float32)]); ns/=np.linalg.norm(ns,axis=2,keepdims=True); rgb(S+'skater_denim_n.png',ns*.5+.5)
+div=(np.roll(fold[...,0],-5,1)-np.roll(fold[...,0],5,1))-(np.roll(fold[...,1],-5,0)-np.roll(fold[...,1],5,0)); cav=gf(div,6); cav=np.clip(cav/np.percentile(np.abs(cav),97),-1.2,1.2)
+old=np.asarray(Image.open(S+'src_denim_d.png').convert('L'),np.float32)/255; fade=np.clip(gf(old,26)*7.5,0,1); H=2048; slub=gf(np.random.RandomState(3).normal(size=(H,H)).astype(np.float32),(26,.8)); slub/=slub.std(); slub2=gf(np.random.RandomState(4).normal(size=(H,H)).astype(np.float32),(.8,22)); slub2/=slub2.std(); mot=noise(H,H,[90,28,9],5)
+L=.215+.085*fade+.022*np.clip(cav,0,1.2)-.012*np.clip(-cav,0,1.2)+slub*.0042+slub2*.0030+mot*.010; L=np.clip(L*1.15,.07,.40); rgb(S+'skater_denim_d.png',L[...,None]*np.array([.955,.985,1.07])); mask(S+'skater_denim_m.png',np.clip(1+np.minimum(cav,0)*.22,.6,1),np.full((H,H),.17,np.float32))
 # --- tee: off-white heavy cotton. 1 texture = 1.6 m; front centred at u .24, back at .72, pattern height from z .78
 N=4096; px=N/1.6; im=Image.new('L',(N,N),0); d=ImageDraw.Draw(im); U=lambda u:u*N; V=lambda z:N-((z-.78)/1.6+.02)*N
 def text(cx,z,s,size,sp=0,fn='Futura.ttc',i=4):

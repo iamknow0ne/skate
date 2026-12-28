@@ -23,7 +23,7 @@ def scan(p,s,big):  # a scanned surface without its large blotches: value around
 n=2048
 if do('beton'):
     g,a,nm=scan(A+'Tex/brushed_concrete',n,150); g/=g.std(); k=rd(A+'Tex/brushed_concrete_m.jpg',n); sand=np.random.RandomState(1).normal(size=(n,n)).astype(np.float32); sand=gf(sand,.8,mode='wrap'); sand/=sand.std(); lo=noise(n,n,[260,90],3)
-    v=.655+g*.026+sand*.010+lo*.007; spots=noise(n,n,[2.2],8); v-=np.clip(spots-3.1,0,1)*.13; v+=np.clip(noise(n,n,[1.6],9)-3.2,0,1)*.07; t=noise(n,n,[180,40],5)*.0025; rgb=np.dstack([v*1.012+t,v*1.0,v*.968-t]); r=k[...,1]; r=(r-r.mean())/r.std(); save('beton',rgb,sm=.40-r*.05-sand*.012+g*.02,ao=np.clip(1-np.clip(-g-1.5,0,3)*.06,0,1),nn=nm)
+    v=.605+g*.028+sand*.010+lo*.007; spots=noise(n,n,[2.2],8); v-=np.clip(spots-3.1,0,1)*.13; v+=np.clip(noise(n,n,[1.6],9)-3.2,0,1)*.07; t=noise(n,n,[180,40],5)*.0025; rgb=np.dstack([v*1.012+t,v*1.0,v*.968-t]); r=k[...,1]; r=(r-r.mean())/r.std(); save('beton',rgb,sm=.40-r*.05-sand*.012+g*.02,ao=np.clip(1-np.clip(-g-1.5,0,3)*.06,0,1),nn=nm)
 if do('banche'):  # formed concrete: panels 1.2 m wide, tie holes, air bubbles, the pattern of the plywood
     m=2.4; Y,X=np.mgrid[0:n,0:n].astype(np.float32)/n*m; Y=m-Y; g,a,nm=scan(A+'Tex/white_plaster_02',n,120); g/=g.std(); rs=np.random.RandomState(6); v=.60+noise(n,n,[220,70,20],2)*.017; st=gf(rs.normal(size=(n,n)).astype(np.float32),(130,5),mode='wrap'); v+=st/st.std()*.011; pn=np.floor(X/1.2).astype(int)%2; v+=np.where(pn==0,.016,-.013); h=noise(n,n,[90,30],3)*1.2+g*.25; h+=np.where(pn==0,.9,0)
     jx=X%1.2; jx=np.minimum(jx,1.2-jx); v-=np.exp(-(jx/.004)**2)*.13+np.exp(-(jx/.03)**2)*.03; h-=np.exp(-(jx/.004)**2)*6; jy=np.abs(Y-1.15); v-=np.exp(-(jy/.003)**2)*.05; h+=np.exp(-(jy/.004)**2)*2.5
@@ -38,6 +38,8 @@ if do('margelle'):  # stone strip along every lip: blocks of half a metre, round
 if do('acier'):  # pipe: 2 m long, once round; the top (middle of the picture) is ground bright, rust and paint are left at the sides
     w,hh=2048,256; V=np.abs(np.arange(hh)/hh-.5)[:,None].repeat(w,1)*2; L=lambda s,sd:(lambda q:q/q.std())(gf(np.random.RandomState(sd).normal(size=(hh,w)).astype(np.float32),s,mode='wrap')); wear=np.clip(1.15-V*2.1+L((5,60),1)*.10+L((2,8),2)*.07,0,1); wear=wear*wear*(3-2*wear); rust=np.clip((L((7,16),3)*.45+L((1.6,2.2),4)*.4+V*1.25-1.0)*1.5,0,1)*(1-wear*.92); scr=L((.7,45),5); scr2=L((.6,14),6); st=.56+scr*.035*wear+scr2*.022*wear+L((14,50),7)*.02; steel=np.dstack([st,st*.985,st*.96]); mill=np.dstack([.30+L((6,9),8)*.02]*3)*np.array([1.,.96,.92]); rc=np.dstack([.36+L((2,3),9)*.05,.205+L((2,3),9)*.035,.12+L((2,3),9)*.02]); c=mill*(1-wear[...,None])+steel*wear[...,None]; c=c*(1-rust[...,None])+rc*rust[...,None]
     save('acier',c,L((2,3),9)*rust*1.4+scr*.25*wear,.5,sm=.34+wear*.38+scr*.03*wear-rust*.22,metal=np.clip(1-rust*1.05,0,1)*(.75+.25*wear))
+if do('granit'):  # flamed grey granite for ledges and stairs, a metre to the tile
+    g=np.asarray(Image.open(A+'Gen/granit_d.png').convert('RGB')).astype(np.float32)/255; g1=g.mean(2); g1-=gf(g1,120,mode='wrap'); q=g1.shape[0]; v=.575+g1*1.0+noise(q,q,[200,60],4)*.012; save('granit',np.dstack([v*1.0,v*.992,v*.972]),g1*14,.35,sm=.40+g1*.6+noise(q,q,[80,9],7)*.03)
 # ---------- the map of wear: how much darker or lighter, how much smoother, and the grooves, for every spot of the park (7.5 mm a dot)
 if do('usure'):
     D=np.load(NPZ); PX=float(D['PX']); AW,AH=D['A']; PX0,PZ0=D['P0']; SX=float(D['SX']); S,DK,M,Q2=D['S']; AX,AZ,AR,BZ,BR=D['AB']; XW,XE,ZB,XP0,XP1,ZP1,ZQ1,XS,xk,ZF,ZE,zx=D['W']; f16,f12=D['feet']; LP=D['LP']; LS=D['LS']; H0=float(D['H0']); LA,LB,PD,FRL,PL=D['LA'],D['LB'],D['PD'],D['FRL'],D['PL']; XB0,XB1=D['XB']; Z0,Z1,xe=D['stair']; rs=np.random.RandomState(21)
@@ -65,7 +67,7 @@ if do('usure'):
         def scuff(s,a,h,ang,L,k,bend=0.,w=.035):  # rubber left by one wheel
             P=[];
             for i in range(17): t=i/16; P.append((a,h)); a+=math.cos(ang)*L/16; h+=math.sin(ang)*L/16; ang+=bend/16
-            s.line(P,w,k,0,.10,.5,.007)
+            s.line(P,w,k,0,.10,.4,.010)
     # ----- the bowl's walls, unrolled in one piece
     L=float(LS[-1]); B=Cv(L,H0,seed=31); a=(np.arange(B.w)+.5)*PX; h=((np.arange(B.h)+.5)*PX)[:,None]; np_=18; e=np.linspace(0,L,np_+1); ton=rs.uniform(-.065,.055,np_); B.m*=1+ton[np.clip(np.searchsorted(e,a)-1,0,np_-1)][None]; B.m*=1+.030*B.nz+.03*(1-np.abs(h/H0*2-1))
     for x in e[1:-1]: B.joint([(x+rs.uniform(-.004,.004),y) for y in np.linspace(0,H0,24)])
@@ -110,7 +112,7 @@ if do('usure'):
     for _ in range(46):  # powerslides: four wheels sideways
         x,z=(rs.uniform(1.5,23),rs.uniform(27.2,35)) if rs.rand()<.6 else (rs.uniform(7.5,24),rs.uniform(17.5,26)); an=rs.choice([0,math.pi])+rs.normal(0,.25); b=rs.normal(0,.5); l=rs.uniform(.5,1.9); k=rs.uniform(.12,.38)
         for q in ((0,0),(.04,.20),(.36,.02),(.40,.21)): c,s=math.cos(an+1.35),math.sin(an+1.35); P.scuff(x+q[0]*c-q[1]*s,z+q[0]*s+q[1]*c,an,l*rs.uniform(.8,1.05),k*rs.uniform(.7,1.1),b,rs.uniform(.026,.046))
-    for _ in range(130): P.scuff(xe+.35+abs(rs.normal(0,.7)),rs.uniform(Z0+.2,Z1-.2),rs.normal(0,.5),rs.uniform(.06,.3),rs.uniform(.15,.45),0,rs.uniform(.03,.05))
+    for _ in range(85): x_,z_,l_,k_=xe+.2+abs(rs.normal(0,1.1)),(Z0+Z1)/2+rs.normal(0,.75),rs.uniform(.15,1.1),rs.uniform(.06,.24); [P.scuff(x_,z_+o_,rs.normal(0,.12),l_,k_,rs.normal(0,.15),rs.uniform(.026,.04)) for o_ in (0,.2)]
     for _ in range(240): x,z=rs.uniform(0,XS),rs.uniform(17,38.6); P.blot(x,z,rs.uniform(.008,.016),rs.uniform(.25,.6),.05,.5)  # chewing gum
     for _ in range(16): P.blot(rs.uniform(1,26),rs.uniform(18,38),rs.uniform(.05,.22),rs.uniform(.06,.16),.08,.9,.05)
     for x,z,an,l in ((13.2,20.35,.9,2.2),(19.4,29.5,2.4,2.6),(9.3,32.6,-.8,2.4),(16.3,23.4,.5,1.8),(22.5,20.35,2.2,1.6),(3.1,29.5,1.1,2.),(-14.3,28.2,2.5,1.8),(-6.3,34.6,.6,2.),(-6.0,24.6,-.4,1.6),(11.4,35.7,1.2,1.5),(1.0,22.3,.7,1.9),(-11.,29.5,1.,2.4),(-9.4,33.,-.4,1.9),(24.2,38.,2.8,1.4)): P.crack(x,z,an,l,.5)
@@ -218,6 +220,7 @@ if do('tags'):
         t*=np.clip(1+.22*noise(H_,W_,[30,6],seed),0,1.5); X_=np.abs(np.arange(W_)/W_*2-1)[None]; t*=np.clip((1-X_)/.18,0,1); put(cx,5.75,fl(c,H_,W_),np.clip(t*k,0,.92),.3)
     run(0,.75,(.30,.145,.062),.62,16,1,(3,14)); run(.75,.75,(.27,.13,.06),.55,11,2,(3,11)); run(1.5,1,(.25,.125,.06),.5,18,3,(4,16)); run(2.5,1.5,(.085,.082,.075),.42,26,4,(5,34)); run(4,1.5,(.10,.096,.085),.38,18,5,(6,44)); run(5.5,1.5,(.075,.08,.068),.45,34,6,(4,24))
     r=np.hypot(X-g/2,Y-g/2)/(g/2); nz=noise(g,g,[34,9,3],15); t=np.clip(np.exp(-np.clip(r-.28,0,9)/.20)*(1+.5*nz),0,1)*np.clip((1-r)/.25,0,1); put(7,5.75,fl((.25,.12,.055),g,g),t*.60,.3); t=np.clip((nz-.6)*1.3,0,1)*np.clip((1-r)/.3,0,1); put(7,6.75,np.dstack([.10+.03*nz,.13+.03*nz,.05+.01*nz]),t,.15)
+    W_,H_=3*U,int(.88*U); r=np.random.RandomState(33); y=np.linspace(0,1,H_)[:,None]; x=np.linspace(0,1,W_)[None]; q=lambda s,sd:(lambda v:v/v.std())(gf(np.random.RandomState(sd).normal(size=(H_,W_)).astype(np.float32),s)); t=np.clip(y**1.3*1.15+.16*q((5,120),1)+.10*q((2,40),2)-.18,0,1)*np.clip(np.minimum(x,1-x)/.10,0,1)*np.clip(1+.25*q((30,30),3),0,1.4)*np.clip(y/.15,0,1); put(5,4.62,fl((.028,.027,.026),H_,W_),np.clip(t*.80,0,.85),.55)
     wp=cv2.GaussianBlur(al,(0,0),6)[...,None]; pre=cv2.GaussianBlur(col*al[...,None],(0,0),6)/np.maximum(wp,1e-3); col=np.where((al>.02)[...,None],col,np.where(wp>.01,pre,.2)); Image.fromarray(im8(np.dstack([col,al]))).save(O+'tags_d.png'); Image.fromarray(im8(np.dstack([met,np.ones_like(met),np.ones_like(met),sm]))).resize((2048,2048),Image.LANCZOS).save(O+'tags_m.png')
 # ---------- weeds: four cards of 512, a joint grass, a rosette, low clover, a tall planter grass
 if do('herbe'):

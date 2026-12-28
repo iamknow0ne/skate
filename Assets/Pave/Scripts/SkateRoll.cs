@@ -8,9 +8,9 @@ public partial class Skate {
   // truck: pivot axis 18 degrees, so tan(steer)=tan(18)*sin(deck tilt) on each axle and the turn's radius is wheelbase/(2 tan(steer)): 0.97 m with the deck right over at 35 degrees
   const float Piv=.32492f,TiltMax=35; public float tilt,truckYaw; float tiltV,hardT; bool brk; // tilt: how far the deck leans on its trucks, truckYaw: how far each axle turns for it (degrees)
   public const float MuS=.85f,MuK=.35f; public static float Fric=1; // Fric 0 takes the losses away, for the tests
-  void Roll(Cmd c,float dt,bool fire,Pop p){ vert=false; if(landT<=dt*1.5f){ if(fl.ago<.10f&&wind<0&&Inp.touch==null){ wind=0; windFrom=.4f; pend=fl.fired; armT=0; ax=0; fl.ago=9; pushT=-1; } } // a pop asked for just before the wheels touched
+  void Roll(Cmd c,float dt,bool fire,Pop p){ vert=false; if(landT<=dt*1.5f||landT>=9&&popT>=9&&landT<=9+dt*1.5f&&popT<=9+dt*1.5f){ coyote=0; rockA=0; kt=0; steep=false; brk=false; hardT=0; tilt=tiltV=0; if(landT>=9){ kap=0; gn=Up; lipSeen=false; bowlT=9; sc=null; } if(fl.ago<.10f&&wind<0&&Inp.touch==null){ wind=0; windFrom=.4f; pend=fl.fired; armT=0; ax=0; fl.ago=9; pushT=-1; } } // a pop asked for just before the wheels touched
     if(wind>=0&&wind<.11f) fl.Late(c.flick,Mir,ref pend);
-    if(rockA>0){ Lip(c,dt); return; } var up=Up; if(Vector3.Dot(gn,up)<.94f){ gn=up; kap=0; } if(wind>=Wind&&up.y<.72f){ WallPop(c); return; }
+    if(rockA>0){ Lip(c,dt); return; } var up=Up; if(Vector3.Dot(gn,up)<.94f){ gn=up; kap=0; } if(wind>=Wind&&(up.y<.72f||steep||ahead<vel.magnitude*.75f)){ WallPop(c); return; }
     if(coyote>0){ vel+=Vector3.down*G*dt; pos+=vel*dt; Contact(dt); return; } // the wheels have just left an edge: he falls, and may still pop for 80 ms
     var f=Fwd; float vl=Vector3.Dot(vel,f);
     if(vl<-.05f&&Mathf.Abs(vl)>.12f&&revert<=0&&kt<=0){ rot=Quaternion.LookRotation(-f,up); sw=!sw; bf=180-bf; f=-f; vl=-vl; lean=-lean; tilt=-tilt; tiltV=-tiltV; }
@@ -51,8 +51,8 @@ public partial class Skate {
     float ds=vel.magnitude*dt; if(ds>1e-4f&&F&&B){ float k_=Mathf.Clamp(-Vector3.Dot(nu-gn,vel)/(vel.magnitude*ds),-3,3); kap+=(k_-kap)*(1-Mathf.Exp(-ds/.16f)); } gn=nu;
     float k=1-Mathf.Exp(-dt*70); var su=Vector3.Slerp(up,nu,k); var nf_=Vector3.ProjectOnPlane(f,su).normalized; rot=Quaternion.LookRotation(nf_,su); pos=Vector3.Lerp(pos,tgt,1-Mathf.Exp(-dt*90)); if(gap<-.02f) pos=tgt; float sp=vel.magnitude; var pv=Vector3.ProjectOnPlane(vel,nu); if(pv.magnitude>.2f&&Vector3.Angle(pv,vel)<14) pv=pv.normalized*sp; vel=pv; Surface(dt); }
   // what the wheels may stand on: any ground up to 63 degrees, and the park's concrete at any angle as long as it is the surface under them and not one across their way
-  static bool Rides(RaycastHit k,Vector3 up)=>k.normal.y>.45f||Vector3.Dot(k.normal,up)>.45f&&Beton(k.collider);
-  static Collider lc,ld; static bool lb,lm; static bool Beton(Collider c){ if(!c) return false; if(ReferenceEquals(c,lc)) return lb; if(ReferenceEquals(c,ld)){ var t=ld; ld=lc; lc=t; var u=lm; lm=lb; lb=u; return lb; } ld=lc; lm=lb; lc=c; lb=c.gameObject.name=="beton"; return lb; }
+  static bool Rides(RaycastHit k,Vector3 up)=>Vector3.Dot(k.normal,up)>.42f&&(k.normal.y>.45f||Beton(k.collider));
+  static Collider lc,ld; static bool lb,lm; static bool Beton(Collider c){ if(!c) return false; if(ReferenceEquals(c,lc)) return lb; if(ReferenceEquals(c,ld)){ var t=ld; ld=lc; lc=t; var u=lm; lm=lb; lb=u; return lb; } ld=lc; lm=lb; lc=c; var n=c.gameObject.name; lb=n=="beton"||n=="metal"; return lb; }
   Collider sc; void Surface(float dt){ var hh=wh[0].collider?wh[0]:wh[2]; if(hh.collider&&!ReferenceEquals(hh.collider,sc)){ sc=hh.collider; surf=sc.gameObject.name; } // slab joints
     float js=surf=="dalle"?.6f:surf=="gradin"||surf=="pierre"||surf=="granit"?1f:surf=="paves"?.11f:0; if(js>0&&vel.sqrMagnitude>.2f){ for(int i=0;i<2;i++){ var w=pos+rot*new Vector3(0,0,(i==0?1:-1)*WB/2); int a=Mathf.FloorToInt(w.x/js),b=Mathf.FloorToInt(w.z/(js*1.5f)); int key=a*73856+b; int o; joints.TryGetValue(i,out o); if(o!=key){ joints[i]=key; jointT=0; Snd(surf=="paves"?"cobble":"joint",Mathf.Clamp01(vel.magnitude/6)*(surf=="paves"?.5f:.35f)); } } } }
   // walls, kerbs and street furniture in the way. "Across his way" is measured against the surface he is on, so a curved wall is not an obstacle
