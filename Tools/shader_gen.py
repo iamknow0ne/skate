@@ -10,4 +10,5 @@ for n in('META','TransparentBackface','TransparentDepthPrepass','TransparentDept
     m=re.search(r'        Pass\n        \{\n            Name "'+n+'"',t)
     if not m: print('no pass',n); continue
     j=t.index('\n        }\n',m.start())+11; t=t[:m.start()]+t[j:]
+t=re.sub(r'\n *#pragma multi_compile\w* [^\n]*(LIGHTMAP|SHADOWS_SHADOWMASK|PROBE_VOLUMES|DEBUG_DISPLAY|LOD_FADE)[^\n]*','',t) # no baked light, probes or cross-fades here: a tenth of the variants
 open(S+'Ville.shader','w').write(t); print(len(t),t.count('PaveData.hlsl'),re.findall(r'Name "(\w+)"',t))

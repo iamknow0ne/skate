@@ -237,7 +237,7 @@ def slope(P,z0,z1):  # a floor that only falls along x; z0 may depend on y
     zz=lambda y,k:(z0(y) if callable(z0) else z0)*(1-k)+z1*k; grid('beton',lambda i,j:(P[i][0],P[i][1],zz(P[i][1],j/6)),lambda i,j:(P[i][2],P[i][3],0),lambda i,j:(P[i][0]*1.03,zz(P[i][1],j/6)),len(P),7,CO,lambda i,j:plan(P[i][0],zz(P[i][1],j/6)))
 slope(kn,lambda y:zt(y)+T1,ZP1-.0); slope(RP,36.,ZB-GB)
 v=[(x,z,0,-1) for x,z in [(p[0],ZB) for p in RP]]; border(v,(0,GB),lambda x,z:yr(x))
-poly('beton',box(kn[-1][0],zt(M)+T1,XP1-T1,ZP1).difference(box(XP1-1.21,24.5,XP1+1,25.)).difference(box(XP1-.35,20.2,XP1+1,24.5)),M,CO)
+poly('beton',box(kn[-1][0],zt(M)+T1,XP1-T1,ZP1).difference(box(XP1-1.17,24.5,XP1+1,25.)).difference(box(XP1-.35,20.2,XP1+1,24.5)),M,CO)
 # walls round the platform
 ky=lambda x:float(np.interp(x,[p[0] for p in kn],[p[1] for p in kn])); wall('banche',[(XE,ky(XE),ZP1)]+[(x,y,ZP1) for x,y,_,_ in kn if x>XE+1e-3]+[(x,M,ZP1) for x in lin(kn[-1][0],XP1,1.5)[1:]],S-.02,(0,0,1),CO)
 wall('banche',[(XW,DK,z) for z in lin(zW,ZB,1.)],low,(-1,0,0),CO); wall('banche',[(x,DK,ZB) for x in lin(XW,RP[0][0],1.)]+[(x,y,ZB) for x,y,_,_ in RP[1:]],low,(0,0,1),CO)
@@ -262,7 +262,7 @@ for (x0,x1,z0,z1,hh),nb in ((LA,1.25),(LB,1.6)):
     ledge([(x0,S+hh),(x1,S+hh)],z0,z1,(lambda x,z:S-.02) if z0<30 else (lambda x,z:S-.02 if z<38.6 else low(x,z)),nb,steel=True); y=S+hh+.0015; edge(1,[(x0,y,z0),(x1,y,z0)]); edge(1,[(x0,y,z1),(x1,y,z1)])
 x0,x1,z0,z1,hh=PD; y=S+hh; poly('beton',box(x0+.2,z0+.2,x1-.2,z1-.2),y,CO); xx=lin(x0,x1,1.); zz=lin(z0+.2,z1-.2,1.)
 for P,a,b,nn in (([(x,z0,0,1) for x in xx],(x0,z0),(x1,z0),(0,0,-1)),([(x,z1,0,-1) for x in xx],(x0,z1),(x1,z1),(0,0,1)),([(x0,z,1,0) for z in zz],(x0,z0),(x0,z1),(-1,0,0)),([(x1,z,-1,0) for z in zz],(x1,z0),(x1,z1),(1,0,0))):
-    border(P,(.006,.2),y); wall('granit',[(a[0],y-.006,a[1]),(b[0],y-.006,b[1])],S-.02,nn,'granit'); i=nn[0]*.006; j=nn[2]*.006; add('granit',[(a[0],y-.006,a[1]),(b[0],y-.006,b[1]),(b[0]-i,y,b[1]-j),(a[0]-i,y,a[1]-j)],[(nn[0],1,nn[2])]*4,[(0,0),(3,0),(3,.01),(0,.01)],[0,1,2,0,2,3]); edge(0,[(a[0],y,a[1]),(b[0],y,b[1])])
+    border(P,(.006,.2),y); wall('granit',[(a[0],y-.006,a[1]),(b[0],y-.006,b[1])],S-.02,nn,'granit'); i=nn[0]*.006; j=nn[2]*.006; add('granit',[(a[0],y-.006,a[1]),(b[0],y-.006,b[1]),(b[0]-i,y,b[1]-j),(a[0]-i,y,a[1]-j)],[(nn[0],1,nn[2])]*4,[(0,0),(3,0),(3,.01),(0,.01)],[0,1,2,0,2,3],None,'granit'); edge(0,[(a[0],y,a[1]),(b[0],y,b[1])])
 x0,x1,z,hh=FRL; y=S+hh; bx('acier',x0,x1,y-.05,y,z-.025,z+.025,'metal',.004); edge(1,[(x0,y,z),(x1,y,z)])
 for x in (x0+.35,(x0+x1)/2,x1-.35): bx('acier',x-.025,x+.025,S-.01,y-.05,z-.025,z+.025,'metal'); foot(x,S,z)
 # the wall beside the long ramp carries a ledge that falls with it

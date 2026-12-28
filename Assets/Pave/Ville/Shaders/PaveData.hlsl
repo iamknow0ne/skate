@@ -20,7 +20,7 @@ void Tilt(inout SurfaceData s,float3 T,float3 B,float2 g){ s.normalWS=normalize(
 static const float3 PvTint[32]={ SRGB(222,209,184),SRGB(206,192,166),SRGB(214,203,184),SRGB(196,182,157),SRGB(226,216,196),SRGB(183,171,151),SRGB(209,195,166),SRGB(200,187,167),SRGB(217,201,170),SRGB(172,161,143),SRGB(230,221,204),SRGB(198,181,148),SRGB(207,198,180),SRGB(188,174,152),SRGB(219,208,187),SRGB(164,154,138),
  SRGB(230,224,212),SRGB(219,204,178),SRGB(208,197,180),SRGB(222,202,162),SRGB(202,193,180),SRGB(234,228,217),SRGB(212,186,148),SRGB(203,186,162),SRGB(186,179,168),SRGB(222,209,190),SRGB(215,210,199),SRGB(206,180,142),SRGB(226,214,193),SRGB(191,182,167),SRGB(212,196,170),SRGB(198,193,185) };
 static const float PvSoot[16]={.18,.42,.3,.62,.1,.85,.38,.5,.25,.95,.08,.55,.35,.72,.22,1};
-static const float3 PvPaint[16]={ SRGB(24,42,33),SRGB(26,34,56),SRGB(84,24,28),SRGB(26,25,24),SRGB(52,60,58),SRGB(196,188,170),SRGB(112,38,30),SRGB(38,72,78),SRGB(92,74,50),SRGB(222,218,208),SRGB(20,52,44),SRGB(74,48,34),SRGB(120,126,122),SRGB(44,44,48),SRGB(158,122,58),SRGB(30,58,96) };
+static const float3 PvPaint[16]={ SRGB(24,42,33),SRGB(26,34,56),SRGB(70,23,26),SRGB(26,25,24),SRGB(52,60,58),SRGB(196,188,170),SRGB(94,38,31),SRGB(38,72,78),SRGB(92,74,50),SRGB(222,218,208),SRGB(20,52,44),SRGB(74,48,34),SRGB(120,126,122),SRGB(44,44,48),SRGB(158,122,58),SRGB(34,54,82) };
 
 #if defined(_PAVE_MUR)
 void Mur(FragInputs i,inout SurfaceData s,int ti,float streak,float top,float h,int sty,float2 q){
@@ -50,7 +50,7 @@ int PvBox(float2 p,float3 d,float3 S,float2 o,out float3 hp){ float3 a=float3(p+
 void Verre(FragInputs i,float3 V,inout SurfaceData s,out float3 glow){ int id=PvId(); float2 q=i.texCoord0.xy,sz=max(i.texCoord1.xy,.3); if(id==0) id=(int)(i.color.r*255+.5)*7; float k=H1(id,1.7),k2=H1(id,5.1),k3=H1(id,9.7); float3 d=PvRay(i,V),T=PvT(i); float day=_PaveDay.x; bool bas=i.color.b>.5;
   float3 S=float3(sz.x+1.4+k*1.6,2.95,3.4+k2*2),hp; int f=PvBox(q,d,S,float2(.5+k3*.9,.18),hp); float3 wall=lerp(float3(.62,.58,.5),float3(.5,.56,.58),k2); if(k>.8) wall=float3(.36,.18,.13); if(k3>.86) wall=float3(.2,.27,.24);
   float3 c=f==0?wall*.9:f==1?float3(.2,.115,.06)*(.75+.5*H1(floor(hp.x*9),floor(hp.z*1.1))):f==2?float3(.72,.70,.66):wall; if(f==3){ float2 g=float2(hp.x/S.x,hp.y),e=abs(g-float2(.3+k*.35,1.62)); if(e.x<.13&&e.y<.33) c=lerp(float3(.09,.07,.05),float3(.5,.36,.2)*k3+.05,step(e.x,.115)*step(e.y,.28)); if(g.x>.68&&g.y<2.05&&k2>.4) c=float3(.23,.15,.09); if(g.y<.12) c*=1.3; } if(f==0&&hp.y<1.9&&hp.z>1.2&&hp.z<2.6&&k2<.55) c=lerp(float3(.12,.07,.04),float3(.30,.17,.12)*H1(floor(hp.z*28),floor(hp.y*3.2)),step(.08,frac(hp.y*3.2)));
-  float fall=exp(-hp.z*.62)*.75+.05; float lit=step(.88-.55*_PaveDay.y,k3); glow=c*(fall*day*420+lit*(26+130*_PaveDay.y)*float3(1,.78,.5)*(1.25-.12*hp.z)); float2 ld=hp.xy-float2(S.x*.5,2.45); if(lit>0&&f==3) glow+=float3(1,.8,.5)*900*exp(-dot(ld,ld)*60)*(.25+_PaveDay.y);
+  float fall=exp(-hp.z*.62)*.75+.05; float lit=step(.88-.55*_PaveDay.y,k3); glow=c*(fall*day*1500+lit*(700*day+150*_PaveDay.y)*float3(1,.78,.5)*(1.25-.12*hp.z)); float2 ld=hp.xy-float2(S.x*.5,2.45); if(lit>0&&f==3) glow+=float3(1,.8,.5)*(900+3000*day)*exp(-dot(ld,ld)*60)*(.25+_PaveDay.y);
   // curtains hang just inside and take the daylight themselves
   float2 cp=q+d.xy/d.z*.14; float u=cp.x/sz.x,fo=No(float2(cp.x*.9+k*7,k2+cp.y*.02)).g,fold=.62+.55*fo+.12*sin(cp.x*(60+k*50)+fo*7); float cov=0; float3 cc=float3(.60,.57,.50); int kind=(int)(k*8);
   if(kind<3){ cov=.62+.25*fold; if(kind==2) cov*=step(cp.y,sz.y*(.55+.2*k2)); } else if(kind<5){ cov=smoothstep(.02,-.02,.5-abs(u-.5)-.16-.07*sin(cp.y*1.3+k*5))*.97; cc=k3<.3?float3(.42,.16,.12):k3<.5?float3(.2,.26,.3):float3(.62,.55,.42); } else if(kind==5){ float e=sz.y*(.35+.5*k2); cov=step(e,cp.y)*.96; fold=.86+.1*step(.5,frac(cp.y*18)); }
@@ -64,9 +64,9 @@ void Verre(FragInputs i,float3 V,inout SurfaceData s,out float3 glow){ int id=Pv
 void Boutique(FragInputs i,float3 V,inout SurfaceData s,out float3 glow){ int id=PvId(); int lab=(id>>4)&15; float k=H1(id,2.3),k2=H1(id,7.9); float2 q=i.texCoord0.xy,sz=max(i.texCoord1.xy,.4); float3 d=PvRay(i,V),T=PvT(i); float2 cell=float2(lab&3,3-(lab>>2));
   float3 S=float3(sz.x+1.6,3.25,4.4+k*2),hp; int f=PvBox(q,d,S,float2(.8,.5),hp); float on=k2<.86?1:.12; float3 wall=lerp(float3(.66,.62,.55),PvPaint[id&15]*1.6+.06,.35*k),c; float2 g;
   if(f==1){ g=floor(hp.xz/.33); c=lerp(float3(.30,.27,.23),float3(.12,.11,.10),fmod(abs(g.x+g.y),2)*step(.5,k)); c*=.9+.2*H1(g); } else if(f==2){ c=float3(.6,.58,.54); float2 r=frac(hp.xz/float2(1.15,1.3))-.5; float a=dot(r,r); c+=float3(1,.86,.66)*(smoothstep(.012,.004,a)*26+exp(-a*30)*1.1)*on; } else { float2 w=f==3?float2(hp.x/2.4,hp.y/2.45):float2(hp.z/2.4+.37,hp.y/2.45); c=wall; if(w.y<1){ float4 a=SAMPLE_TEXTURE2D_GRAD(_PaveShop,s_trilinear_repeat_sampler,float2((frac(w.x)+cell.x)*.125+.5,(saturate(w.y)*.98+.01+cell.y)*.25),ddx(q)*.09,ddy(q)*.12); c=lerp(c*.6,a.rgb,a.a); } }
-  float E=((165+260*k)*on+190*exp(-hp.z*.7))*(.5+1.7*_PaveDay.x); glow=c*E*float3(1,.90,.76)*lerp(1,.72,saturate(hp.z/S.z));
+  float E=((165+260*k)*on+190*exp(-hp.z*.7))*(.6+9.5*_PaveDay.x); glow=c*E*float3(1,.90,.76)*lerp(1,.72,saturate(hp.z/S.z));
   // goods in the window, on a shelf half a metre deep
-  float2 p1=q+d.xy/d.z*.30; float2 a1=float2(p1.x/2.05+k*.31,(p1.y-.02)/2.05); if(p1.x>-.3&&p1.x<sz.x+.3&&a1.y>0&&a1.y<.995){ float4 a=SAMPLE_TEXTURE2D_GRAD(_PaveShop,s_trilinear_repeat_sampler,float2((clamp(frac(a1.x),.004,.996)+cell.x)*.125,(a1.y+cell.y)*.25),ddx(q)*.061,ddy(q)*.122); float3 lt=a.rgb*(150*on+900*saturate(1.1-p1.y*.18)*_PaveDay.x); glow=lerp(glow,lt,a.a); }
+  float2 p1=q+d.xy/d.z*.30; float2 a1=float2(p1.x/2.05+k*.31,(p1.y-.02)/2.05); if(p1.x>-.3&&p1.x<sz.x+.3&&a1.y>0&&a1.y<.995){ float4 a=SAMPLE_TEXTURE2D_GRAD(_PaveShop,s_trilinear_repeat_sampler,float2((clamp(frac(a1.x),.004,.996)+cell.x)*.125,(a1.y+cell.y)*.25),ddx(q)*.061,ddy(q)*.122); float3 lt=a.rgb*((150+1900*_PaveDay.x)*on+3200*saturate(1.1-p1.y*.18)*_PaveDay.x); glow=lerp(glow,lt,a.a); }
   s.metallic=0; s.perceptualSmoothness=.965; s.ambientOcclusion=1; s.specularOcclusion=1; float sm=No(q*.6+k*4).r; s.baseColor=.012+saturate(sm-.55)*.05+exp(-q.y*9)*.02; float2 w2=(No(q*.08+k*5).rg-.5)*.012; s.normalWS=normalize(i.tangentToWorld[2]+T*w2.x+float3(0,1,0)*w2.y); }
 #endif
 
@@ -107,9 +107,9 @@ void GetSurfaceAndBuiltinData(FragInputs input,float3 V,inout PositionInputs pos
 #if defined(_PAVE_MUR)
   { int k=PvId(); if(k>0){ k-=1; Mur(input,s,k&31,0,input.color.g,2.8,0,input.texCoord0.xy+(k>>5)*.37); } else Mur(input,s,(int)(input.color.r*255+.5),input.color.b,input.texCoord1.y,input.texCoord1.x,(int)(input.color.a*255+.5),input.texCoord0.xy); }
 #elif defined(_PAVE_VERRE)
-  float3 glow; Verre(input,V,s,glow); b.emissiveColor=glow*GetCurrentExposureMultiplier();
+  float3 glow; Verre(input,V,s,glow); b.emissiveColor=glow;
 #elif defined(_PAVE_BOUTIQUE)
-  float3 glow; Boutique(input,V,s,glow); b.emissiveColor=glow*GetCurrentExposureMultiplier();
+  float3 glow; Boutique(input,V,s,glow); b.emissiveColor=glow;
 #elif defined(_PAVE_BOIS)
   Bois(input,s);
 #elif defined(_PAVE_BANNE)

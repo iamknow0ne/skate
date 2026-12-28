@@ -23,8 +23,9 @@ public static partial class Game { static Skate s; public static readonly List<G
     Hud.I.Trick(k,v,sk); if(mode!=Mode.Title) foreach(var g in goals) if(!g.done&&g.ok(n,p)) Win(g); }
   static void Fell(string w){ bailT=0; bailWhy=w; int lost=line; Wipe(); Hud.I.Bail(w,lost); Sfx.I.Shot("clatter",.7f,s.pos); Replay.Note("clatter",.7f); }
   static void Wipe(){ line=sum=mult=lineN=0; link=0; names.Clear(); }
-  static void Bank(){ if(lineN==0) return; bool top=line>bestLine; if(top){ bestLine=line; PlayerPrefs.SetInt("bestline",line); } if(mode==Mode.Session){ score+=line; if(line>topLine){ topLine=line; topMult=mult; topSum=sum; topNames.Clear(); topNames.AddRange(names); } } Hud.I.Banked(line,lineN,top&&lineN>1); Wipe(); }
+  static void Bank(){ if(lineN==0) return; bool top=line>bestLine; if(top){ bestLine=line; Keep("bestline",line); } if(mode==Mode.Session){ score+=line; if(line>topLine){ topLine=line; topMult=mult; topSum=sum; topNames.Clear(); topNames.AddRange(names); } } Hud.I.Banked(line,lineN,top&&lineN>1); Wipe(); }
 
+  public static void Keep(string k,int v){ if(Inp.bot==null&&!Application.isBatchMode) PlayerPrefs.SetInt(k,v); } // scripted runs leave no records
   // ---------- modes
   public const float LEN=120; public static float left=LEN,over; public static bool begun,newBest; static float ease; public static Vector3 markP; public static bool marked;
   static void Fresh(){ s.frozen=false; Wipe(); recent.Clear(); score=tricks=topLine=topMult=topSum=0; topNames.Clear(); left=LEN; over=0; begun=false; newBest=false; marked=false; Time.timeScale=1; AudioListener.pause=false; }
@@ -38,8 +39,8 @@ public static partial class Game { static Skate s; public static readonly List<G
   static void Put(int i){ spot=i; Replay.Clear(); var v=spots[i].Value; bool up=Rider.I&&Rider.I.root; if(up&&Rider.I.rag) Rider.I.Up(); RaycastHit h; float y=Physics.Raycast(new Vector3(v.x,60,v.y),Vector3.down,out h,120,1<<L.Ground)?h.point.y:0; s.Place(new Vector3(v.x,y,v.y),v.z); if(up) Rider.I.Snap(); Cam.I.Cut(); } // at the very start the skater is not built yet
   public static void Go(int i){ if(mode==Mode.Title||mode==Mode.End) Yield(); Wipe(); Put(i); }
   public static void Pause(bool on){ if(mode==Mode.Title||mode==Mode.End){ if(!on) return; Yield(); } paused=on; Time.timeScale=on?0:1; AudioListener.pause=on; if(!on) Calm(); Hud.I.Menu(on); }
-  static void Finish(){ mode=Mode.End; paused=true; ease=1; newBest=score>best; if(newBest){ best=score; PlayerPrefs.SetInt("best",best); } PlayerPrefs.Save(); Hud.I.Open("end"); }
-  static void Win(Goal g){ g.done=true; PlayerPrefs.SetInt("g_"+g.id,1); Hud.I.Toast(g.text); Sfx.I.Shot("good",.5f,s.pos); }
+  static void Finish(){ mode=Mode.End; paused=true; ease=1; newBest=score>best; if(newBest){ best=score; Keep("best",best); } PlayerPrefs.Save(); Hud.I.Open("end"); }
+  static void Win(Goal g){ g.done=true; Keep("g_"+g.id,1); Hud.I.Toast(g.text); Sfx.I.Shot("good",.5f,s.pos); }
 
   public static void Tick(float dt){ if(s==null) return; float ud=Mathf.Min(Time.unscaledDeltaTime,.1f); Inp.Read(Time.unscaledDeltaTime); var c=Inp.c; if((mode==Mode.Title||mode==Mode.End)&&Inp.bot!=null){ Yield(); }
     if(mode==Mode.Title){ Hud.I.Nav(c); Inp.c=new Cmd(); return; }
