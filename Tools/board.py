@@ -121,8 +121,8 @@ def build():
     # wheel: 54 mm, 32 wide, 19 of it touching. Sheet: the printed face on the left half, the tread on the right
     o=M['roue']; R=.027; w=.016; half=[(.0110,.0092),(.0110,.0112),(.0116,.0130),(.0135,.0146),(.0160,.0156),(.0190,.0160),(.0212,.0157),(.0234,.0143),(.0252,.0122),(.0263,.0107),(.0268,.0098),(.0270,.0088)]
     for s in(-1,1):
-        x=np.array([s,0,0.]); a0=nrm(np.cross(x,[0,0,1.])); fc=lambda q,r_,r,t:(.25+.243*r/R*math.cos(2*np.pi*q),.5-.486*r/R*math.sin(2*np.pi*q)); o.rev('board_roue',(0,0,0),x,half,48,fc)
-        o.rev('board_roulement',(0,0,0),x,[(.0040,.0104),(.0056,.0104),(.0058,.0100),(.0060,.0100)],24,lambda q,r_,r,t:(.25+.2*r/.011*math.cos(6.2832*q),.5+.4*r/.011*math.sin(6.2832*q))); o.rev('board_roulement',(0,0,0),x,[(.0060,.0100),(.0089,.0100),(.0091,.0104),(.0107,.0104),(.0110,.0101)],36,lambda q,r_,r,t:(.25+.2*r/.011*math.cos(6.2832*q),.5+.4*r/.011*math.sin(6.2832*q)))
+        x=np.array([s,0,0.]); a0=nrm(np.cross(x,[0,0,1.])); fc=lambda q,r_,r,t:(.25+.243*r/R*math.cos(2*np.pi*q),.5-.486*r/R*math.sin(2*np.pi*q)); o.rev('board_roue',(0,0,0),x,half[::-1],48,fc)
+        o.rev('board_roulement',(0,0,0),x,[(.0060,.0100),(.0058,.0100),(.0056,.0104),(.0040,.0104)],24,lambda q,r_,r,t:(.25+.2*r/.011*math.cos(6.2832*q),.5+.4*r/.011*math.sin(6.2832*q))); o.rev('board_roulement',(0,0,0),x,[(.0110,.0101),(.0107,.0104),(.0091,.0104),(.0089,.0100),(.0060,.0100)],36,lambda q,r_,r,t:(.25+.2*r/.011*math.cos(6.2832*q),.5+.4*r/.011*math.sin(6.2832*q)))
     o.rev('board_roue',(0,0,0),(1.,0,0),[(R,-.0088),(R,-.004),(R,.004),(R,.0088)],48,lambda q,r_,r,t:(.625+t/.0088*.115,q))
     with open(OUT,'wb') as f:
         f.write(struct.pack('<i',3)); tot=0

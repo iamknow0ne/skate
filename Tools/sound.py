@@ -30,12 +30,13 @@ def out(x,g=-30,far=1.): # the street answering: a few facades, then a thin blur
     y=np.concatenate([x,np.zeros(N(.22))]); e=lp(x,2600)
     for _ in range(5): put(y,e,U(.018,.13)*far,db(g+U(-5,3)))
     h=lp(nz(N(.2))*np.exp(-T(.2)/.045),2200); h/=np.sqrt((h**2).sum()); return put(y,fftconvolve(e,h),0,db(g+2))
+PUNCH=dict(pops=1.8,popm=2.2,poph=2.4,trks=1.6,trkm=2.,trkh=2.2,lock=2.,lockp=1.8,lockr=1.8,lockw=2.,lockwr=1.8,tap=1.6,wood=1.6,joint=1.5,clatter=1.8,bail=1.4) # the first millisecond is far louder than the rest; a microphone rounds it off, and so does this
 def save(name,x,peak=-1.,loop=False,rate=SR):
     x=np.asarray(x,float); x=x-x.mean(0) if loop else hp(x,38)
     if not loop: # trim the silent end, no click at either end
         e=np.abs(x) if x.ndim==1 else np.abs(x).max(1); k=np.nonzero(e>e.max()*db(-66))[0]; x=x[:min(len(x),k[-1]+N(.01))].copy(); m=min(N(.012),len(x)//3); w=np.linspace(1,0,m)**2; x[-m:]*=w if x.ndim==1 else w[:,None]; x[0]=0
     if rate!=SR: m=len(x)*rate//SR; X=np.fft.rfft(x,axis=0)[:m//2+1]; X[-1]=0; x=np.fft.irfft(X,m,axis=0)
-    x=x/np.abs(x).max()*db(peak); lead=0
+    x=x/np.abs(x).max(); k=PUNCH.get(name.rstrip('0123456789'),0); x=(np.tanh(k*x)/np.tanh(k) if k else x)*db(peak); lead=0
     if loop: lead=2*BL; x=np.concatenate([x[-lead:],x]) # browsers spoil the first samples of a file, so the loop starts after a lead-in
     c=1 if x.ndim==1 else x.shape[1]; d=(np.clip(x,-1,1)*32766+r.uniform(-.5,.5,x.shape)+r.uniform(-.5,.5,x.shape)).round().clip(-32767,32767).astype('<i2').tobytes(); ck=lambda i,b:i+struct.pack('<I',len(b))+b
     b=ck(b'fmt ',struct.pack('<HHIIHH',1,c,rate,rate*c*2,c*2,16))+ck(b'data',d)+(ck(b'smpl',struct.pack('<9I',0,0,10**9//rate,60,0,0,0,1,0)+struct.pack('<6I',0,0,lead,len(x)-1,0,0)) if loop else b'')
