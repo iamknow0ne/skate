@@ -44,10 +44,10 @@ public partial class Skate {
   // ---------- over the lip
   // vM 1: he stays over the wall he came off and drops back onto it. 2: he steps off onto the deck. 0: he falls freely, and whatever slope he meets, he meets it wheels first
   int vM,vSg; float vT; bool vIn; Edge vEd; Vector3 vN,vLp,vLn,vLv;
-  void Fly(int m){ var v=vel; var n=gn; Leave(); vel=v; Start(m,n); airDur=ttg; }
-  void Start(int m,Vector3 n){ vert=true; vM=m; vIn=false; vSg=0; vT=0; spin=0; airYaw=0; coyote=0; vEd=m>0?LipEdge(1.1f):null; Vector3 d; vLp=vEd!=null?vEd.At(lipS,out d):pos; vN=Flat(n); if(m>0) airFrom=vLp.y; vLn=n; vLv=vel; Predict(); }
+  void Fly(int m){ var v=vel; var n=gn; Leave(); vel=v; GoVert(m,n); airDur=ttg; }
+  void GoVert(int m,Vector3 n){ vert=true; vM=m; vIn=false; vSg=0; vT=0; spin=0; airYaw=0; coyote=0; vEd=m>0?LipEdge(1.1f):null; Vector3 d; vLp=vEd!=null?vEd.At(lipS,out d):pos; vN=Flat(n); if(m>0) airFrom=vLp.y; vLn=n; vLv=vel; Predict(); }
   // popping on a steep wall: near the lip and rising, straight takes him to the deck and a turn (or a flip) takes him higher over the wall; elsewhere he hops off it and lands back on it
-  void WallPop(Cmd c){ var q=pend; wind=-1; var v=vel; var n=gn; bool rise=vel.y>.3f&&LipEdge(1.1f)!=null; var u=Up; DoPop(q,c); if(u.y>=.72f){ Start(0,n); airDur=ttg; return; } vel=v; if(rise){ vel.y=Mathf.Sqrt(v.y*v.y+2*G*(.16f+.26f*q.power)); Start(Mathf.Abs(c.move.x)>Tw||q.flip!=0||q.shuv!=0?1:2,n); } else { vel+=u*1.3f+Vector3.up*.6f; Start(0,n); } airDur=ttg; }
+  void WallPop(Cmd c){ var q=pend; wind=-1; var v=vel; var n=gn; bool rise=vel.y>.3f&&LipEdge(1.1f)!=null; var u=Up; DoPop(q,c); if(u.y>=.72f){ GoVert(0,n); airDur=ttg; return; } vel=v; if(rise){ vel.y=Mathf.Sqrt(v.y*v.y+2*G*(.16f+.26f*q.power)); GoVert(Mathf.Abs(c.move.x)>Tw||q.flip!=0||q.shuv!=0?1:2,n); } else { vel+=u*1.3f+Vector3.up*.6f; GoVert(0,n); } airDur=ttg; }
   void Predict(){ const float S=.05f; var o=pos+Up*.06f; var a=o; float off=0,vh=0; if(vM>0){ off=Vector3.Dot(pos-vLp,vN); vh=Vector3.Dot(vel,vN); } RaycastHit k; for(int i=1;i<44;i++){ float t=i*S; var q=o+vel*t+Vector3.down*(.5f*G*t*t); if(vM>0) q+=vN*(Mathf.Lerp(off,vM==2?-.5f:.09f,t/.3f)-off-vh*t); var s=q-a; float l=s.magnitude; if((vM==0||vel.y-G*t<0)&&l>1e-4f&&Physics.Raycast(a,s/l,out k,l,Mask)){ vLn=k.normal; ttg=t-S+S*k.distance/l; vLv=vel+Vector3.down*(G*ttg)-vN*vh; return; } a=q; } ttg=2; vLv=vel+Vector3.down*(G*.6f)-vN*vh; }
   void VertAir(Cmd c,float dt){ vT+=dt; vel+=Vector3.down*G*dt; vel-=vel*(.0046f*vel.magnitude*dt); ttg-=dt; catchT+=dt; Vector3 td=Vector3.Cross(Vector3.up,vN); float hl=0; if(++tick%5==0) Predict();
     if(vM>0){ if(vEd!=null){ float d0; lipS=vEd.Near(pos,out d0); vLp=vEd.At(lipS,out td); td=Flat(td); var i=Vector3.Cross(Vector3.up,td); vN=Vector3.Dot(i,vN)<0?-i:i; } hl=pos.y-vLp.y; airMax=Mathf.Max(airMax,hl); float off=Vector3.Dot(pos-vLp,vN),vh=Vector3.Dot(vel,vN),to=vM==2&&hl>.03f?-.5f:.09f; vel+=vN*(Mathf.Clamp((to-off)*70-vh*15,-14,14)*dt); }
@@ -62,6 +62,6 @@ public partial class Skate {
     pos=np; if(vT>5||pos.y<-14) Bail("out of bounds"); }
   void Down(Cmd c){ var n=h.normal; if(vM==1&&!vIn&&!popped&&airMax>.08f){ string g=grabT>.12f&&grab>0&&grab<10?GN[grab]+" ":""; bool fwd=Vector3.Dot(Fwd,vel)>0; string nm=fwd||g!=""?(fwd?Dir(airYaw>0?1:-1)+" ":"")+g+"air"+(fwd?"":" to fakie"):"Air to fakie"; Name(char.ToUpper(nm[0])+nm.Substring(1),(int)(70+airMax*260+(g!=""?60:0))); grabT=0; } if(!popped) airYaw=0; vert=false; gn=n; kap=n.y<.95f?.3f:0; steep=n.y<.985f; lipSeen=true; landLift=0; Land(n,c); }
   // falling towards a steep curved wall from an ordinary jump: from here on VertAir brings him in
-  bool Bowl(){ if(vert||wall>0||vel.y>1) return false; RaycastHit k; float v=vel.magnitude; if(v<.5f||!Physics.Raycast(pos+Vector3.up*.1f,vel/v,out k,v*.26f+.2f,Mask)||k.normal.y>.5f||k.normal.y<.015f||!Beton(k.collider)) return false; float y=airYaw; Start(0,Up); airYaw=y; return true; }
+  bool Bowl(){ if(vert||wall>0||vel.y>1) return false; RaycastHit k; float v=vel.magnitude; if(v<.5f||!Physics.Raycast(pos+Vector3.up*.1f,vel/v,out k,v*.26f+.2f,Mask)||k.normal.y>.5f||k.normal.y<.015f||!Beton(k.collider)) return false; float y=airYaw; GoVert(0,Up); airYaw=y; return true; }
 }
 }

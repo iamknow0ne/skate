@@ -1,6 +1,6 @@
 # Pavé
 
-Street skateboarding on the real streets of Paris: Place de la République, the boulevards around it and the Canal Saint-Martin, about 750 by 850 metres.
+Street skateboarding on the real streets of Paris: Place de la République, the boulevards around it and the Canal Saint-Martin, about 750 by 850 metres, with a concrete skatepark on the square.
 Unity 6000.5.1f1, HDRP 17.5, macOS on Apple silicon; a lighter URP build runs in the browser.
 
 **Play in the browser: https://iamknow0ne.github.io/skate/**
@@ -10,10 +10,12 @@ Open `Builds/Pave.app`, or open the project in Unity, load `Assets/Pave/Scenes/P
 
 | | Pad | Keyboard and mouse |
 |---|---|---|
-| Push | Cross | W |
+| Push (and pump in the bowl) | Cross | W |
 | Steer; spin in the air | Left stick | A, D |
 | Ollie | Right stick down, then up | ↓ then ↑, or mouse down then flick up |
-| Kickflip; heelflip | down, then up-left; up-right | ↓ then ↑←; ↑→ |
+| Easy keys | | hold Space to crouch, let go to ollie; hold ← for a kickflip, → for a heelflip |
+| Kickflip; heelflip (regular; the other way round for goofy and switch) | down, then up-left; up-right | ↓ then ↑←; ↑→ |
+| Bowl and quarter pipes | ride up; past the edge you fly and come back; steer for a turn; brake at the edge to step onto the deck | same |
 | Shove-it | down, sweep to the side, let go | ↓ then ← or → |
 | 360 flip | down-right, round to the left, up | same with the arrows |
 | Nollie | start up instead of down | start with ↑ |
@@ -26,6 +28,15 @@ Open `Builds/Pave.app`, or open the project in Unity, load `Assets/Pave/Scenes/P
 | Slow motion; camera; replay | R1; R3; Create | F; C; Tab |
 
 On a phone: the left thumb steers, pushes (up) and brakes (down). The right thumb crouches him while it rests on the screen, and the swipe names the trick: up for an ollie, up-left kickflip, up-right heelflip, sideways shove-it, down-right then up-left 360 flip. Manual, Grab and Slide are buttons. Phones run without the live cloth shirt.
+
+## Session and score
+Free skate has no clock. A session lasts two minutes from the first roll: a line is worth the sum of its tricks times the number of clean landings, repeats pay less, and a fall loses it. R starts again.
+
+## The skatepark
+A 12 m round bowl, 1.8 m deep, with a shallow end, two facing quarter pipes (1.6 and 1.2 m), banks and hips, six stairs with a handrail and a hubba, ledges, a flat rail and a manual pad. It is invented; everything around it stands where the survey puts it.
+
+## The board
+In the air the board is a rigid body: 2.8 kg, 81.3 x 20.3 cm, moved only by the tail's strike, the front shoe's push and the catch. [docs/physics.md](docs/physics.md) says what is measured, derived and assumed. Impossibles, no complies and bonelesses still follow a set path.
 
 ## What is real and what is made
 - **From the survey:** kerbs, pavements, crossings, building outlines and storeys, spot heights, the six steps of the square's terrace, tree positions and heights, bollards, benches, lamps, traffic lights, footbridges, canal, metro stairs, street-name plaques, and the kind of shop at each address.
@@ -41,6 +52,7 @@ Tools/city.sh                              # streets, buildings, parts
 Tools/.venv/bin/python Tools/board.py && Tools/.venv/bin/python Tools/cars.py
 Blender -b -P Tools/skater.py ; Blender -b -P Tools/marianne.py
 ```
+For the detailed façades, the board and the park add `Tools/city.sh hd`, `Tools/shader_gen.py`, `Tools/tex_hd.py`, `Tools/board_tex.py`, `Tools/park_tex.py` and `Tools/park_geo.py`, and in the editor `VilleMats.Go`, `BoardMats.Go` and the park's `ParkMats`.
 Then in the editor: `Mats.All`, `Mats.Props`, `Hero.Go`, `Statue.Go`, `Pipe.Go`, `Build.Mac` (all in `Pave.Ed`). To cover another part of Paris, change the four coordinates at the top of `geo_get.py` and `geo_lib.py`.
 
 ## The browser version
