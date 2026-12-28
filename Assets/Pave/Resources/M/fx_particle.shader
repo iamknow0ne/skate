@@ -29,7 +29,7 @@ Shader "Pave/Particle" {
       V vert(A i){ V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); o.w=TransformObjectToWorld(i.p); o.h=TransformWorldToHClip(o.w); o.c=i.c; o.uv=i.uv; return o; }
       float4 frag(V i):SV_Target0 { UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); float4 t=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv); float a=t.a*i.c.a*_Tint.a; float z=LinearEyeDepth(LoadCameraDepth(i.h.xy),_ZBufferParams); if(_Soft>0) a*=saturate((z-i.h.w)/_Soft); a*=saturate((i.h.w-.08)/_Near); clip(a-.002); float ex=GetCurrentExposureMultiplier(); float3 al=t.rgb*i.c.rgb*_Tint.rgb;
         if(_Glow>0) return float4(al*(_Glow*ex*a),0);
-        float3 v=normalize(i.w),L=0; if(_DirectionalShadowIndex>=0){ DirectionalLightData d=_DirectionalLightDatas[_DirectionalShadowIndex]; HDShadowContext sc=InitShadowContext(); float s=GetDirectionalShadowAttenuation(sc,i.h.xy,i.w,-d.forward,d.shadowIndex,-d.forward); float m=saturate(dot(v,-d.forward)); L=d.color*(s*lerp(.115+.20*m*m*m*m,.27,_Solid)); }
+        float3 v=normalize(i.w),L=0; if(_DirectionalShadowIndex>=0){ DirectionalLightData d=_DirectionalLightDatas[_DirectionalShadowIndex]; HDShadowContext sc=InitShadowContext(); float s=GetDirectionalShadowAttenuation(sc,i.h.xy,i.w,-d.forward,d.shadowIndex,-d.forward); float m=saturate(dot(v,-d.forward)); L=d.color*(s*lerp(.21+.34*m*m*m*m,.27,_Solid)); }
         float3 am=.5*(SampleSH9(_AmbientProbeData,float3(0,1,0))+SampleSH9(_AmbientProbeData,-v)); L+=max(0,am)*.8; return float4(al*L*(ex*a*(1-.22*a*(1-_Solid))),a); }
       ENDHLSL } }
   SubShader { PackageRequirements { "com.unity.render-pipelines.universal" } Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
@@ -44,6 +44,6 @@ Shader "Pave/Particle" {
       struct A { float3 p:POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; }; struct V { float4 h:SV_POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; float3 w:TEXCOORD1; };
       V vert(A i){ V o; o.w=TransformObjectToWorld(i.p); o.h=TransformWorldToHClip(o.w); o.c=i.c; o.uv=i.uv; return o; }
       half4 frag(V i):SV_Target { float4 t=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv); float a=t.a*i.c.a*_Tint.a*saturate((i.h.w-.08)/_Near); float3 al=t.rgb*i.c.rgb*_Tint.rgb; if(_Glow>0) return half4(al*(_Glow/9000*a),0);
-        Light d=GetMainLight(TransformWorldToShadowCoord(i.w)); float3 v=normalize(i.w-_WorldSpaceCameraPos); float m=saturate(dot(v,d.direction)); float3 L=d.color*d.shadowAttenuation*lerp(.36+.6*m*m*m*m,.85,_Solid)+SampleSH(float3(0,1,0))*.8; return half4(al*L*a*(1-.22*a*(1-_Solid)),a); }
+        Light d=GetMainLight(TransformWorldToShadowCoord(i.w)); float3 v=normalize(i.w-_WorldSpaceCameraPos); float m=saturate(dot(v,d.direction)); float3 L=d.color*d.shadowAttenuation*lerp(.62+1.0*m*m*m*m,.85,_Solid)+SampleSH(float3(0,1,0))*.8; return half4(al*L*a*(1-.22*a*(1-_Solid)),a); }
       ENDHLSL } }
 }
