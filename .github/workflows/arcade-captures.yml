@@ -22,12 +22,12 @@ jobs:
   capture:
     if: github.repository == 'iamknow0ne/skate' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 22
     steps:
       - name: Prepare isolated browser
         run: |
           npm install --no-audit --ignore-scripts --no-fund --save-exact playwright@1.66.1
-          google-chrome --version
+          npx playwright install chromium --only-shell
       - name: Play the deployed web build
         run: |
           cat > run.cjs <<'ARCADE'
@@ -38,13 +38,14 @@ jobs:
           const puzzle=['vitrail','puzzlefighteradventure'].includes(game)
           const touch=game==='onionring'
           const mesa=process.env.ARCADE_GL==='mesa'
-          const options=touch?{...devices['Pixel 7'],viewport:{width:864,height:432},screen:{width:864,height:432},deviceScaleFactor:mesa?1.25:1.5,isMobile:true,hasTouch:true}:{viewport:puzzle?{width:1080,height:810}:mesa?{width:1024,height:576}:{width:1280,height:720}}
+          const options=touch?{...devices['Pixel 7'],viewport:{width:864,height:432},screen:{width:864,height:432},deviceScaleFactor:mesa?1.25:1.5,isMobile:true,hasTouch:true}:{viewport:puzzle?{width:1080,height:810}:game==='skate'?{width:960,height:540}:{width:1280,height:720}}
           ;(async()=>{
            const b=await chromium.launch(mesa?{channel:'chrome',headless:false,args:['--use-gl=angle','--use-angle=gl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}:process.platform==='darwin'?{channel:'chrome',args:['--use-angle=metal']}:{args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
            try{
             fs.mkdirSync(out,{recursive:true})
             const p=await b.newPage({...options,locale:'fr-FR',serviceWorkers:'block'})
             p.setDefaultTimeout(260000)
+            if(game==='skate')p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
             if(mesa)console.log(await p.evaluate(()=>{const gl=document.createElement('canvas').getContext('webgl2');if(!gl)throw Error('Missing WebGL2');return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}))
             p.on('pageerror',err=>console.error(err.message.slice(0,200)))
             await p.goto('https://iamknow0ne.github.io/'+game+'/',{waitUntil:'domcontentloaded'})
@@ -56,23 +57,25 @@ jobs:
             }
             const key=(name,delay=240)=>p.keyboard.press(name,{delay})
             await (async({p,wait,shot,key})=>{
+           p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
            await p.waitForFunction(()=>window.pave&&document.querySelector('#load.off'))
            // Unity builds the city after the HTML loading panel has disappeared.
-           for(let i=0;i<80;i++){
+           for(let i=0;i<200;i++){
             await wait(4)
             const frame=await p.screenshot({quality:78,type:'jpeg'})
-            if(frame.length>42000)break
-            if(i===79)throw Error('Paris has not finished loading')
+            if(i%10===0)console.log('Loading',i,frame.length)
+            if(frame.length>32000)break
+            if(i===199)throw Error('Paris has not finished loading')
            }
            await wait(4)
            await shot(3)
            await p.keyboard.down('w')
-           await wait(10)
-           await p.keyboard.down('ArrowDown')
            await wait(6)
+           await p.keyboard.down('ArrowDown')
+           await wait(3)
            await p.keyboard.up('ArrowDown')
            await p.keyboard.down('ArrowUp')
-           await wait(4)
+           await wait(2)
            await shot(1)
            await p.keyboard.up('ArrowUp')
            await p.keyboard.up('w')
@@ -80,13 +83,13 @@ jobs:
            await wait(6)
            await shot(4)
            await key('Tab')
-           await wait(10)
+           await wait(6)
            await shot(2)
           })({game,p,wait,shot,key})
            }finally{await b.close()}
           })().catch(err=>{console.error(err);process.exitCode=1})
           ARCADE
-          ARCADE_GL=mesa LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node run.cjs skate
+          node run.cjs skate
       - name: Reject empty or duplicate scenes and encode WebP
         run: |
           mkdir gallery
