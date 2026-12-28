@@ -1,8 +1,17 @@
 // Paris surfaces on top of HDRP/Lit: stone with courses and grime, window panes with rooms behind, shops, roofs, paint, ground.
 // The Lit surface is computed first, then changed. Per-instance values travel in the object's z scale: 1 + id * .0001, so instancing is never broken.
 #define GetSurfaceAndBuiltinData PaveBase
+#define ApplyVertexModification PaveVertBase
 #include "Packages/com.unity.render-pipelines.high-definition/Runtime/Material/Lit/LitData.hlsl"
 #undef GetSurfaceAndBuiltinData
+#undef ApplyVertexModification
+// wind: the crown leans slowly, each spray flutters on its own; nothing moves at the trunk
+void ApplyVertexModification(AttributesMesh input,float3 normalWS,inout float3 positionRWS,float3 timeParameters){
+  PaveVertBase(input,normalWS,positionRWS,timeParameters);
+#if defined(_PAVE_FEUILLE)
+  float3 P=GetAbsolutePositionWS(positionRWS); float t=timeParameters.x,g=.6+.4*sin(t*.31+P.x*.021+P.z*.017),h=saturate(input.positionOS.y*.09); float a=t*1.1+dot(P.xz,float2(.13,.17)),f=t*4.3+dot(P,float3(1.7,2.3,1.9)); positionRWS+=g*(float3(sin(a),0,cos(a*.83))*.045*h+float3(sin(f),sin(f*1.31)*.6,cos(f*.91))*.016);
+#endif
+}
 #if defined(VARYINGS_NEED_TANGENT_TO_WORLD) && defined(VARYINGS_NEED_TEXCOORD1) && defined(VARYINGS_NEED_COLOR) && !defined(SHADER_STAGE_RAY_TRACING)
 #define PAVE_ON
 #endif
@@ -66,7 +75,14 @@ void Boutique(FragInputs i,float3 V,inout SurfaceData s,out float3 glow){ int id
   if(f==1){ g=floor(hp.xz/.33); c=lerp(float3(.30,.27,.23),float3(.12,.11,.10),fmod(abs(g.x+g.y),2)*step(.5,k)); c*=.9+.2*H1(g); } else if(f==2){ c=float3(.6,.58,.54); float2 r=frac(hp.xz/float2(1.15,1.3))-.5; float a=dot(r,r); c+=float3(1,.86,.66)*(smoothstep(.012,.004,a)*26+exp(-a*30)*1.1)*on; } else { float2 w=f==3?float2(hp.x/2.4,hp.y/2.45):float2(hp.z/2.4+.37,hp.y/2.45); c=wall; if(w.y<1){ float4 a=SAMPLE_TEXTURE2D_GRAD(_PaveShop,s_trilinear_repeat_sampler,float2((frac(w.x)+cell.x)*.125+.5,(saturate(w.y)*.98+.01+cell.y)*.25),ddx(q)*.09,ddy(q)*.12); c=lerp(c*.6,a.rgb,a.a); } }
   float E=((165+260*k)*on+190*exp(-hp.z*.7))*(.25+9.8*_PaveDay.x*_PaveDay.x); glow=c*E*float3(1,.90,.76)*lerp(1,.72,saturate(hp.z/S.z));
   // goods in the window, on a shelf half a metre deep
+  // a counter across the shop, with a lit top
+  { float3 o=float3(clamp(q+float2(.8,.5),.02,S.xy-.02),0),lo=float3(S.x*(.12+.2*k),0,2.1),hi=float3(S.x*(.62+.3*k2),1.02,2.75),iv=1/(abs(d)<1e-4?1e-4:d),a=(lo-o)*iv,b=(hi-o)*iv,mn=min(a,b),mx=max(a,b); float t0=max(mn.x,max(mn.y,mn.z)),t1=min(mx.x,min(mx.y,mx.z)); if(t0>0&&t0<t1){ float3 h=o+d*t0; float3 w=t0==mn.y?float3(.55,.50,.42):lerp(float3(.20,.115,.06),PvPaint[(id+5)&15]*1.3+.03,step(.5,k2))*(frac(h.x*2.2)<.03?.5:1); glow=w*E*float3(1,.90,.76)*(t0==mn.y?1.15:.62); } }
+  // six cuts through the goods give them sides; the ones behind are in the shade of the first
+#if 1
+  float2 gx=ddx(q)*.061,gy=ddy(q)*.122; [loop] for(int j=0;j<7;j++){ float2 p1=q+d.xy/d.z*(.20+.030*j),a1=float2(p1.x/2.05+k*.31,(p1.y-.02)/2.05); if(p1.x<-.3||p1.x>sz.x+.3||a1.y<0||a1.y>.995) continue; float4 a=SAMPLE_TEXTURE2D_GRAD(_PaveShop,s_trilinear_repeat_sampler,float2((clamp(frac(a1.x),.004,.996)+cell.x)*.125,(a1.y+cell.y)*.25),gx,gy); if(a.a>.5){ glow=a.rgb*((55+2000*_PaveDay.x*_PaveDay.x)*on+3200*saturate(1.1-p1.y*.18)*_PaveDay.x)*(j==0?1:.52-.03*j); break; } }
+#else
   float2 p1=q+d.xy/d.z*.30; float2 a1=float2(p1.x/2.05+k*.31,(p1.y-.02)/2.05); if(p1.x>-.3&&p1.x<sz.x+.3&&a1.y>0&&a1.y<.995){ float4 a=SAMPLE_TEXTURE2D_GRAD(_PaveShop,s_trilinear_repeat_sampler,float2((clamp(frac(a1.x),.004,.996)+cell.x)*.125,(a1.y+cell.y)*.25),ddx(q)*.061,ddy(q)*.122); float3 lt=a.rgb*((55+2000*_PaveDay.x*_PaveDay.x)*on+3200*saturate(1.1-p1.y*.18)*_PaveDay.x); glow=lerp(glow,lt,a.a); }
+#endif
   s.metallic=0; s.perceptualSmoothness=.87; s.ambientOcclusion=1; s.specularOcclusion=1; float sm=No(q*.6+k*4).r; s.baseColor=.012+saturate(sm-.55)*.05+exp(-q.y*9)*.02; float2 w2=(No(q*.08+k*5).rg-.5)*.012; s.normalWS=normalize(i.tangentToWorld[2]+T*w2.x+float3(0,1,0)*w2.y); }
 #endif
 
@@ -97,7 +113,7 @@ void Rideau(FragInputs i,inout SurfaceData s){ int id=PvId(); float2 q=i.texCoor
 #endif
 
 #if defined(_PAVE_FEUILLE) // foliage: every tree its own green, dusty and dark inside the crown
-void Feuille(FragInputs i,inout SurfaceData s){ float4x4 m=GetObjectToWorldMatrix(); float2 o=floor(GetAbsolutePositionWS(float3(m._m03,m._m13,m._m23)).xz*.5); float k=H1(o),k2=H1(o+17); float3 P=GetAbsolutePositionWS(i.positionRWS); float4 n=No(P.xz*.19+P.y*.11); float g=dot(s.baseColor,float3(.3,.6,.1)); float3 c=lerp(s.baseColor,g*float3(.86,1.06,.42),.35); c*=lerp(float3(.80,.90,.80),float3(1.08,1,.72),k)*(.92+.26*k2); c=lerp(c,c*float3(1.5,1.18,.6),smoothstep(.70,.86,n.r)*.5*k); s.baseColor=c*1.12; s.perceptualSmoothness=.34+.2*n.g; }
+void Feuille(FragInputs i,inout SurfaceData s){ float4x4 m=GetObjectToWorldMatrix(); float2 o=floor(GetAbsolutePositionWS(float3(m._m03,m._m13,m._m23)).xz*.5); float k=H1(o),k2=H1(o+17); float3 P=GetAbsolutePositionWS(i.positionRWS); float4 n=No(P.xz*.19+P.y*.11); float g=dot(s.baseColor,float3(.3,.6,.1)); float3 c=lerp(s.baseColor,g*float3(.86,1.06,.42),.25); float3 L=mul((float3x3)GetWorldToObjectMatrix(),P-GetAbsolutePositionWS(float3(m._m03,m._m13,m._m23))); s.ambientOcclusion*=lerp(.45,1,smoothstep(.8,4.2,length(L.xz)+max(0,L.y-9)*.6)); c*=lerp(float3(.80,.90,.80),float3(1.08,1,.72),k)*(.92+.26*k2); c=lerp(c,c*float3(1.5,1.18,.6),smoothstep(.70,.86,n.r)*.5*k); s.baseColor=c*1.12; s.perceptualSmoothness=.34+.2*n.g; }
 #endif
 #endif
 

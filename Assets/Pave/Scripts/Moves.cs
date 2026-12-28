@@ -17,6 +17,6 @@ public class Take { public string name; public int pop,land,n; float[] d; const 
   static Vector3 V(int i)=>new Vector3(r[i],r[i+1],r[i+2]);
   public void Loop(float a,float b,float t,Body3 p){ float L=b-a; t=Mathf.PingPong(t,L)/L; At(a+L*(.5f-.5f*Mathf.Cos(t*Mathf.PI)),p); } // back and forth between two frames, easing at the ends
   // which performance for which family of tricks (Skate.Fam). The style in the menu decides which skater leads
-  static readonly string[] Oll={"ollie1","ollie2","ollie4","kick3"},Kic={"kick1","kick3","kick2","kick1"},Shu={"shuv1","shuv2","ollie1","shuv1"},Var={"kick3","kick1","shuv1","kick1"},Tre={"kick1","kick3","shuv1","kick1"},Hee={"ollie2","kick2","ollie4","shuv2"};
+  static readonly string[] Oll={"ollie1","ollie2","ollie4","kick3"},Kic={"kick1","kick3","kick1","kick3"},Shu={"shuv1","shuv2","ollie1","shuv1"},Var={"kick3","kick1","shuv1","kick1"},Tre={"kick1","kick3","shuv1","kick1"},Hee={"ollie2","ollie4","shuv2","ollie2"};
   static int last=-1; public static string force; public static string Force(string s){ force=s=="0"?null:s; return s; } public static Take Pick(int fam,float high){ if(force!=null) return Get(force); var L=fam<0||fam>=8?Oll:fam==0||fam==7?Shu:fam==3||fam==4?Var:fam==5?Tre:fam==2?Hee:Kic; if(fam<0&&high>.52f) return Get("ollie3"); int k=(Form.cur+(Random.value<.4f?1:0))%4; if(k==last&&Random.value<.6f) k=(k+1)%4; last=k; return Get(L[k]); } }
 }

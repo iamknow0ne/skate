@@ -229,7 +229,7 @@ Shader "Pave/Ville"
     HLSLINCLUDE
 
     #pragma target 4.5
-    #pragma shader_feature_local_fragment _ _PAVE_MUR _PAVE_VERRE _PAVE_BOUTIQUE _PAVE_BOIS _PAVE_BANNE _PAVE_TOIT _PAVE_SOL _PAVE_RIDEAU _PAVE_FEUILLE _PAVE_TEINTE
+    #pragma shader_feature_local _ _PAVE_MUR _PAVE_VERRE _PAVE_BOUTIQUE _PAVE_BOIS _PAVE_BANNE _PAVE_TOIT _PAVE_SOL _PAVE_RIDEAU _PAVE_FEUILLE _PAVE_TEINTE
     //#pragma enable_d3d11_debug_symbols
 
     //-------------------------------------------------------------------------------------
