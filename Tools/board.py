@@ -106,7 +106,7 @@ def build():
         for x in(-.0206,.0206):
             for z in(-.027,.027):
                 zc=s*(BC)+z; a=np.array([x]),np.array([zc]); u=upn(*a)[0]*np.array([1,1,1]); c=np.array([x,ys(*a)[0],zc])+u*TH; m='board_vis_or' if s>0 and x<0 and z>0 else 'board_vis'
-                o.rev(m,c,u,[(.0047,-.0002),(.0045,.00025),(.0041,.00040),(.0020,.00030)],20); o.rev(m,c,u,[(.0020,.00030),(.0019,-.0018),(0,-.0022)],6)
+                o.rev(m,c,u,[(.0047,-.0002),(.0045,.00030),(.0040,.00060),(.0024,.00085)],20); o.rev('board_vis',c,u,[(.0024,.00084),(.0019,.00030),(0,.00022)],6)
                 b=np.array([x,H+WR-.0052,zc]); dn=np.array([0,-1.,0]); o.rev('board_acier',b,dn,[(.0062,0),(.0062,.0006),(.0,.0006)],20); o.rev('board_vis',b,dn,[(.0054,.0006),(.0055,.0010),(.0055,.0040),(.0050,.0046),(.0036,.0046)],6); o.rev('board_vis',b,dn,[(.0036,.0046),(.0034,.0058),(.0024,.0061)],16); o.rev('board_acier',b,dn,[(.0024,.0045),(.0024,.0072),(.0019,.0076),(0,.0076)],12)
         R_=(lambda v,n_=False,s=s:(np.asarray(v,float)*np.array([-s,1,-s]))+(0 if n_ else np.array([0,WR,s*AX]))); W=lambda t:R_(kp(t)); dr=R_(KD,True)
         V,T=nets(base,(-.030,.026,zb-.042),(.030,H,zb+.042),(.0021,.0017,.0021)); keep=(np.abs(V[T][:,:,1]-H)<2e-4).all(1); cast(o,V,T[~keep],'b',R_)

@@ -27,10 +27,10 @@ def grip():
     w,h=1024,4096; k=5.04; x,z=plan(w,h); g=noise(h,w,[.62],16); g2=noise(h,w,[1.5],15); cl=big(h,w,[120,44,14],17); st=gf(rs(18).normal(size=(h,w)).astype(np.float32),(38,1.6),mode='wrap'); st/=st.std()
     # where shoes work: front foot over the front bolts, the drag up to the nose, the ball of the back foot on the tail, the heel edges
     foot=blob(x,z,-.004,.165,.080,.048,.30)*.75+blob(x,z,-.012,.262,.060,.060,.22)*.95+blob(x,z,.004,-.322,.082,.050,0)*1.05+blob(x,z,.012,-.205,.075,.042,0)*.30; pocket=blob(x,z,-.088,.245,.016,.055,.10)+blob(x,z,.086,.215,.012,.05,-.05)*.6+blob(x,z,0,-.402,.060,.013,0)*1.1
-    dust=np.clip(foot*(.55+.26*cl+.30*st)+pocket*.4,0,1.25); hw=B.halfw(z[:,:1]); e1=hw-np.abs(x); lip=np.clip(1-e1/.004,0,1)*(np.abs(z)<HL-.012); fray=sst(.35,1.15,lip*.75+pocket*.95+cl*.13-.18+g2*.05)
+    dust=np.clip(foot*(.62+.28*cl+.16*st)+pocket*.4,0,1.25); hw=B.halfw(z[:,:1]); e1=hw-np.abs(x); lip=np.clip(1-e1/.004,0,1)*(np.abs(z)<HL-.012); fray=sst(.35,1.15,lip*.75+pocket*.95+cl*.13-.18+g2*.05)
     bare=sst(.86,1.25,pocket*1.05+cl*.20+g2*.13+lip*.35)                       # rubbed through to the wood
     scr=lines(h,w,240,5,lambda r:r.uniform(.05,.95),lambda r:r.choice([r.normal(.22,.10),r.normal(.88,.06),r.uniform(0,1)]),lambda r:r.uniform(.03,.22),lambda r:1.57+r.normal()*.5,lambda r:1)
-    grit=np.clip(g,-1.6,2.8); L=.150+.030*grit+.010*cl; L=L*(1-dust*.20)+dust*(.135+.030*grit+.022*st)+fray*.10+scr*.05*(1+.4*g)
+    grit=np.clip(g,-1.6,2.8); L=.150+.030*grit+.010*cl; L=L*(1-dust*.12)+dust*(.080+.030*grit+.012*st)+fray*.10+scr*.05*(1+.4*g)
     warm=np.array([1.0,.985,.955]); col=L[...,None]*np.where(dust[...,None]>.02,1,1)*(1+(warm-1)*np.clip(dust*1.6,.15,1)[...,None])
     wood=np.array([.66,.51,.35])*(1+.07*st+.05*g2)[...,None]; col=col*(1-bare[...,None])+wood*bare[...,None]
     sp=(rs(19).rand(h,w)>.985)*(1-np.clip(dust,0,1)*.85)*(1-bare); sp=np.maximum(sp,np.roll(sp,1,1)*.7); col=col*(1+sp*.9)[...,None]
