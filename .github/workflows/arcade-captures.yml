@@ -8,6 +8,10 @@ on:
     branches: [gh-pages]
   workflow_dispatch:
     inputs:
+      desktop_tag:
+        description: Optional published tag for the Mac screenshots
+        type: string
+        required: false
       publish:
         description: Refresh the gallery after validation
         type: boolean
@@ -24,11 +28,52 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 22
     steps:
+      - name: Check published Mac screenshots
+        id: desktop
+        env:
+          ARCADE_TAG: ${{ github.event.release.tag_name || inputs.desktop_tag }}
+        run: |
+          python3 - <<'PY'
+          """Use the published desktop stills for Pavé. Keep the web replay if missing."""
+          import json, os, re, urllib.request, pathlib
+          tag=os.environ.get('ARCADE_TAG','')
+          if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,100}',tag):
+              raise SystemExit(0)
+          
+          def get(url):
+              with urllib.request.urlopen(url,timeout=15) as result:
+                  blob=result.read(8388609)
+                  if not (1024<len(blob)<=8388608): raise ValueError('Invalid screenshot size')
+                  return blob
+          
+          try:
+              base='https://raw.githubusercontent.com/iamknow0ne/skate/'
+              images={}
+              for n,name in enumerate(['6','replay1','grind','dusk'],1):
+                  try:
+                      data=get(base+'refs/tags/'+tag+'/docs/'+name+'.jpg')
+                      if not data.startswith(b'\xff\xd8\xff'): raise ValueError('Invalid JPEG')
+                  except Exception:
+                      if n!=2: raise
+                      data=get(base+'arcade-screens/2.webp')
+                      if data[8:12]!=b'WEBP': raise ValueError('Invalid replay')
+                  images[n]=data
+          except Exception as error:
+              print('Desktop stills unavailable, capturing the web game.',error)
+          else:
+              folder=pathlib.Path('stills')
+              folder.mkdir(exist_ok=True)
+              for n,data in images.items(): (folder/f'{n}.jpg').write_bytes(data)
+              print('Desktop stills ready',tag)
+              with open(os.environ['GITHUB_OUTPUT'],'a') as output: print('ready=true',file=output)
+          PY
       - name: Prepare isolated browser
+        if: steps.desktop.outputs.ready != 'true'
         run: |
           npm install --no-audit --ignore-scripts --no-fund --save-exact playwright@1.66.1
           npx playwright install chromium --only-shell
       - name: Play the deployed web build
+        if: steps.desktop.outputs.ready != 'true'
         run: |
           cat > run.cjs <<'ARCADE'
           const {chromium,devices}=require('playwright')
@@ -106,6 +151,10 @@ jobs:
                       delta=ImageStat.Stat(ImageChops.difference(reduced,other))
                       assert max(delta.mean)>1.5, 'Duplicate scene'
                   samples.append(reduced)
+                  if img.format=='WEBP':
+                      import shutil
+                      shutil.copyfile(f'stills/{i}.jpg',f'gallery/{i}.webp')
+                      continue
                   img.save(f'gallery/{i}.webp',quality=87,method=5)
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
