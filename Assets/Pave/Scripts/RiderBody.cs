@@ -29,7 +29,7 @@ public partial class Rider { float tz,tx,ty,low,hz,flE,slW,dropW,bendT,landY,lan
     { var u0=T*(pA.q[3]*Vector3.up); float an=Vector3.Angle(u0,Vector3.up),mx=load_?70:46; if(an>mx&&gA<.1f) T=Quaternion.AngleAxis((an-mx)*.85f,Vector3.Cross(u0,Vector3.up))*T; } // he never folds flat
     for(int i=0;i<8;i++) pA.q[i]=Quaternion.Slerp(Quaternion.identity,T,i<4?i/3f:i==4?.75f:i==5?.35f:1)*pA.q[i]; for(int k=0;k<2;k++){ bool fr=(k==0)==(m>0); float up_=gK>=0?GS[gK][fr?5:6]:0; var o=pA.q[3]*Vector3.right*(k==0?-1:1); up_-=Vector3.Dot(o,sway)*.55f; up_-=.75f*a; pA.ua[k]=(T*pA.ua[k]+Vector3.up*up_).normalized; pA.fa[k]=(T*pA.fa[k]+Vector3.up*(up_*.8f)).normalized; } }
   // arms stay wide: nothing above about thirty degrees over the shoulder line
-  void Lower(){ var u=pA.q[3]*Vector3.up; for(int k=0;k<2;k++){ var o=pA.q[3]*Vector3.right*(k==0?-1:1); pA.ua[k]=Cap(Cap(pA.ua[k],u,o,.36f),Vector3.up,o,.42f); pA.fa[k]=Cap(Cap(pA.fa[k],u,o,.42f),Vector3.up,o,.46f); } }
+  void Lower(){ var u=pA.q[3]*Vector3.up; for(int k=0;k<2;k++){ var o=pA.q[3]*Vector3.right*(k==0?-1:1); pA.ua[k]=Cap(Cap(pA.ua[k],u,o,.16f),Vector3.up,o,.12f); pA.fa[k]=Cap(Cap(pA.fa[k],u,o,.24f),Vector3.up,o,.20f); } }
   static Vector3 Cap(Vector3 d,Vector3 u,Vector3 o,float lim){ float y=Vector3.Dot(d,u),a=lim*.55f; if(y<=a) return d; float n=a+(lim-a)*(1-Mathf.Exp(-(y-a)/(lim-a))); var h=d-u*y; h+=Vector3.ProjectOnPlane(o,u)*(1-h.magnitude)*.8f; if(h.sqrMagnitude<1e-4f) h=Vector3.ProjectOnPlane(o,u); return h.normalized*Mathf.Sqrt(1-n*n)+u*n; }
 }
 }
