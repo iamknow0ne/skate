@@ -31,6 +31,16 @@ plq=set(); taken=np.zeros(len(sc)); porte=polys(Z['porte']); pt_=STRtree(porte) 
 MAT={'haussmann':'h_pierre','faubourg':'h_enduit','moderne':'h_beton'}
 def tone(h):
     k=h['k']; t=int(h01(k,70)*16)+(0 if h['st']=='haussmann' else 16); return t
+shops=[]
+def trade(want,x,z,s): # the surveyed trade if none like it stands within 60 m, else the one whose nearest twin is farthest
+    far=lambda t:min((np.hypot(q[0]-x,q[1]-z) for q in shops if q[2]==t),default=999.)
+    if want>=0 and far(want)>60: return want
+    c=sorted((t for t in range(16) if t!=want and not(t in(4,5,12,13,15) and h01(*s,t)<.6)),key=lambda t:(-min(far(t),60),h01(*s,t,1))); return c[0]
+def sign(t,x,z,s): # 8 names a trade; none twice within 60 m
+    near={q[3] for q in shops if q[2]==t and np.hypot(q[0]-x,q[1]-z)<60}; c=[v for v in range(8) if v not in near] or list(range(8)); v=c[int(h01(*s,50)*len(c))]; shops.append((x,z,t,v)); return v
+hues=[]
+def paint(x,z,s):
+    near={q[2] for q in hues[-60:] if np.hypot(q[0]-x,q[1]-z)<14}; c=[v for v in range(16) if v not in near] or list(range(16)); v=c[int(h01(*s,51)*len(c))]; hues.append((x,z,v)); return v
 def facade(h,a,b,i,hi):
     d=b-a; L=np.hypot(*d); d=d/L; n=np.array([d[1],-d[0]]); yaw=np.degrees(np.arctan2(-d[1],d[0])); st=h['st']; mt=MAT[st]; key=np.array([(a+b)[0]/2,0,(a+b)[1]/2]); z=max(g1(a+n*.5),g1(b+n*.5)); z=min(z,g1((a+b)/2+n*.5)+.25); lo=min(g1(a+n*.5),g1(b+n*.5))-.5; top=h['z']+h['he']; hz=top-z; k=h['k']
     gf=h['gf']; nf=h['nf']; fh=(hz-gf)/nf if nf else 0; q=lambda s,o=0:a+d*s+n*o; T=tone(h); work={'haussmann':0,'faubourg':2,'moderne':3}[st]; B.base=z; B.tone=(T,int(h01(k,71)*255),work); rid=lambda *u:1+T+32*int(h01(k,i,*u)*32)
@@ -58,13 +68,13 @@ def facade(h,a,b,i,hi):
             if G_ and abs(G_[-1][-1]-c)<bw*1.1 and len(G_[-1])<2 and h01(k,i,c)<.78: G_[-1].append(c)
             else: G_.append([c])
         for gi,g in enumerate(G_):
-            c=(g[0]+g[-1])/2; w=min(g[-1]-g[0]+bw*.86,L-.3); pw=P(c,0,0); d2=np.hypot(sc[:,0]-pw[0],sc[:,1]-pw[2])+taken*99; j=int(np.argmin(d2)); got=d2[j]<13; taken[j]=taken[j] or got; lab=sh[j][1] if got else [0,1,2,3,6,7,8,9,10,10,10,11,14,3,6][int(h01(k,i,3,gi)*15)]; r=h01(k,i,gi,41); pc=int(h01(k,i,gi,5)*16); pc=pc if pc!=14 or lab!=15 else 3; sid=pc+16*(lab%16)+256*int(h01(k,i,gi,6)*4); closed=h01(k,i,gi)<.13
+            c=(g[0]+g[-1])/2; w=min(g[-1]-g[0]+bw*.86,L-.3); pw=P(c,0,0); d2=np.hypot(sc[:,0]-pw[0],sc[:,1]-pw[2])+taken*99; j=int(np.argmin(d2)); got=d2[j]<13; taken[j]=taken[j] or got; lab=trade(sh[j][1] if got else -1,pw[0],pw[2],(k,i,gi)); sg=sign(lab,pw[0],pw[2],(k,i,gi)); r=h01(k,i,gi,41); pc=paint(pw[0],pw[2],(k,i,gi)); sid=pc+16*(lab%16)+256*int(h01(k,i,gi,6)*4); closed=h01(k,i,gi)<.13
             op.append((c,w,z+.0,z+hs)); y=z+.01
             if closed: put('rideau',*P(c,-.06,y),yaw,w/2.13,(hs-.01)/3.,pc+16*int(h01(k,i,gi,8)*60))
             elif len(g)>1: put(f'dev_b{int(r*2)}',*P(c,-.02,y),yaw,w/4.6,(hs-.01)/3.,sid)
             else: put(f'dev_a{int(r*3)}',*P(c,-.02,y),yaw,w/2.2,(hs-.01)/3.,sid)
-            put('fascia',*P(c,0,z+hs-.02),yaw,w+.12,1,pc); W=min(w*.72,2.7); r0,r1=P(c-W/2,.083,z+hs+.10),P(c+W/2,.083,z+hs+.10); u,vv=(lab%4)/4,1-(lab//4+1)/4; gold=[(232,206,150),(236,234,226),(214,176,92),(28,28,30)][3 if pc in(5,9,12,14) else int(h01(k,i,gi,7)*3)]
-            B.oc=[(*[c_/255 for c_ in gold],1)]*4; B.quad('h_enseigne',r0,r1,(r1[0],r1[1]+W*.16,r1[2]),(r0[0],r0[1]+W*.16,r0[2]),(n[0],0,n[1]),[(u,vv),(u+.25,vv),(u+.25,vv+.25),(u,vv+.25)],key)
+            put('fascia',*P(c,0,z+hs-.02),yaw,w+.12,1,pc); W=min(w*.80,3.0); r0,r1=P(c-W/2,.083,z+hs+.10),P(c+W/2,.083,z+hs+.10); u,vv=sg/8,1-(lab+1)/16; gold=[(26,26,28),(112,24,26),(22,52,44),(28,40,78)][int(h01(k,i,gi,7)*4)] if pc in(5,9,12) else [(232,206,150),(240,238,230),(222,180,88),(240,238,230),(236,200,120),(224,120,60),(170,206,190),(246,226,120)][int(h01(k,i,gi,7)*8)]
+            B.oc=[(*[c_/255 for c_ in gold],1)]*4; B.quad('h_enseigne',r0,r1,(r1[0],r1[1]+W*.1875*.78,r1[2]),(r0[0],r0[1]+W*.1875*.78,r0[2]),(n[0],0,n[1]),[(u,vv+1/16*.11),(u+1/8,vv+1/16*.11),(u+1/8,vv+1/16*.89),(u,vv+1/16*.89)],key)
             if h01(k,i,gi,9)<.42 and lab not in(12,4): put(f'store{int(h01(k,i,gi,10)*3)}',*P(c,.10,z+hs-.10),yaw,w-.1,1,(pc if h01(k,i,gi,12)<.6 else int(h01(k,i,gi,13)*14))+16*int(h01(k,i,gi,14)*32))
             if lab==4: put('drapeau0',*P(c+w/2+.02,.02,z+hs+.55),yaw,1,1,0)
             elif lab==5: put('drapeau1',*P(c+w/2+.02,.02,z+hs+.45),yaw,1,1,0)
@@ -194,4 +204,5 @@ def read_inst(path):
     return D
 B.inst['terrasse']=[tuple(v) for v in read_inst(O+'Geo/out/facades.bytes').get('terrasse',[])]
 if __name__=='__main__':
+    d=[min((np.hypot(q[0]-p[0],q[1]-p[1]) for q in shops if q[2:]==p[2:] and q is not p),default=999.) for p in shops]; e=[min((np.hypot(q[0]-p[0],q[1]-p[1]) for q in shops if q[2]==p[2] and q is not p),default=999.) for p in shops]; print('signs',len(shops),'same sign nearest',round(min(d)),'m; same trade nearest: median',round(float(np.median(e))),'m, within 60 m',round(100*np.mean(np.array(e)<60)),'%')
     print(ct,time.time()-t0); print(B.save(O+'Geo/build_hd.bin')); B.save_inst(O+'Geo/out/facades_hd.bytes'); print(sum(map(len,B.inst.values())),{k:len(v) for k,v in sorted(B.inst.items())},time.time()-t0)

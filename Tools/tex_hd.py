@@ -246,4 +246,33 @@ if want('fonte'):
     im=Image.new('RGB',(2560,1600),(20,44,116)); d=ImageDraw.Draw(im)
     for i in range(100): x,y=i%10*256,i//10*160; d.rectangle([x,y,x+255,y+159],fill=(24,82,60)); d.rectangle([x+8,y+8,x+247,y+151],fill=(18,46,122)); d.text((x+128,y+82),str(i+1),font=F('HelveticaNeue.ttc',118),fill=(240,240,234),anchor='mm')
     im.resize((1280,800),Image.LANCZOS).save(O+'numeros_d.png')
+if want('enseignes'):
+    N16=[['Boulangerie','Au Pain Doré','Le Fournil du Quai','PÂTISSERIE','La Mie Tendre','Levain & Fils','Boulanger','PAINS SPÉCIAUX'],['CAFÉ','Le Zinc','Café du Canal','Le Petit Noir','BAR','Au Comptoir','Café des Arts','Chez Lucette'],['BRASSERIE','Le Grand Vélo','Brasserie du Faubourg','La Chope','Le Balcon','L’Ardoise','BIÈRES & VINS','Aux Trois Marches'],['RESTAURANT','Le Lampion','La Table de Rose','Cuisine Maison','BISTROT','Chez Marcel','L’Assiette','Le Potager'],['PHARMACIE','Pharmacie du Marché','PARAPHARMACIE','Pharmacie','Herboristerie','Pharmacie Centrale','ORTHOPÉDIE','Pharmacie du Quai'],['TABAC','Le Briquet','PRESSE','Tabac des Sports','LOTO','La Civette du Coin','JOURNAUX','Tabac Presse'],['COIFFEUR','Salon Irène','Coupe & Barbe','L’Atelier du Cheveu','BARBIER','Mèche','Coiffure Mixte','Le Peigne'],['LIBRAIRIE','La Page Blanche','Livres Anciens','Le Marque-Page','BD & MANGAS','L’Encrier','PAPETERIE','Librairie du Passage'],['FLEURISTE','Brin d’Herbe','Au Jardin','Pivoine','FLEURS','L’Arrosoir','Les Tulipes','Vert Tendre'],['OPTICIEN','Clair Regard','LUNETTES','L’Œil Neuf','Optique du Centre','La Monture','Points de Vue','OPTIQUE'],['MODE','Maison Aubin','Friperie','Fil & Aiguille','PRÊT-À-PORTER','Le Vestiaire','Chaussures','Atelier 27'],['ALIMENTATION','Primeur','Épicerie Fine','Fruits & Légumes','LE PANIER','Fromagerie','Produits d’Ici','ÉPICERIE'],['BANQUE','ASSURANCES','Agence du Canal','IMMOBILIER','Crédit de Quartier','Notaire','VOYAGES','Agence'],['HÔTEL','Hôtel du Square','Hôtel des Quais','PENSION','Hôtel Beau Séjour','Résidence','HÔTEL ★★','L’Escale'],['CAVISTE','La Cave d’Émile','Vins & Terroirs','Le Bouchon','CAVE','Les Vendanges','Champagnes','Au Tonneau'],['SKATE SHOP','Bitume','Planches & Roues','CURB','Quatre Roues','La Rampe','WHEELS','Le Plan B']]
+    FS=[('Didot.ttc',2,1),('Futura.ttc',0,1),('SignPainter.ttc',0,1.25),('Rockwell.ttc',0,.95),('GillSans.ttc',1,1),('Snell Roundhand.ttf',0,1.15),('Baskerville.ttc',0,1),('AmericanTypewriter.ttc',0,.95),('Copperplate.ttc',1,.9),('Phosphate.ttc',1,1.05),('Optima.ttc',0,1),('Bodoni 72.ttc',1,1)]
+    im=Image.new('L',(8192,3072),0); d=ImageDraw.Draw(im)
+    for r in range(16):
+        for c in range(8):
+            t_=N16[r][c]; fn,ix,k=FS[(r*5+c*7)%12]; s=128*k
+            try: f=F(fn,s,ix)
+            except Exception: f=F(fn,s)
+            while d.textlength(t_,font=f)>900 or f.getbbox(t_)[3]-f.getbbox(t_)[1]>140: s*=.94; f=ImageFont.truetype(f.path,int(s),index=f.index)
+            d.text((c*1024+512,r*192+96),t_,font=f,fill=255,anchor='mm')
+    a=np.asarray(im.resize((4096,1536),Image.LANCZOS)); os.makedirs(O+'Tex',exist_ok=True); Image.fromarray(np.dstack([np.full_like(a,255)]*3+[a])).save(O+'Tex/enseignes_d.png')
+# ---- foliage: small sprays with sky between them, one leaf lighter than the next
+if want('feuillage'):
+    for name,base,cnt,size,kind in(('platane',(84,108,46),46,88,0),('tilleul',(74,102,42),74,62,1)):
+        q=4096; im=Image.new('RGBA',(q,q),(0,0,0,0)); d=ImageDraw.Draw(im); r=np.random.RandomState(17+kind)
+        for cl in range(4):
+            cx,cy=(cl%2)*q//2+q//4,(cl//2)*q//2+q//4; tw=[]
+            for t in range(7):
+                a=t*.9+r.uniform(-.3,.3); L=q*r.uniform(.12,.215); P=[(cx,cy)]; b=a
+                for j in range(6): b+=r.normal(0,.16); P.append((P[-1][0]+math.cos(b)*L/6,P[-1][1]+math.sin(b)*L/6))
+                d.line(P,fill=(78,66,44,255),width=9); tw+=[(P[j],b) for j in range(1,7)]
+            for i in range(cnt):
+                (px,py),b=tw[r.randint(len(tw))]; px+=r.normal(0,26); py+=r.normal(0,26); s=size*r.uniform(.7,1.2); th=b+r.normal(0,.7); f=r.uniform(.62,1.3); c=(int(min(255,base[0]*f*r.uniform(.92,1.2))),int(min(255,base[1]*f)),int(min(255,base[2]*f*r.uniform(.8,1.1)))); fold=r.uniform(.45,1.); ux,uy=math.cos(th),math.sin(th); T=lambda u,v:(px+(ux*u-uy*v*fold)*s,py+(uy*u+ux*v*fold)*s)
+                if kind==0: pts=[(0,-.05),(.18,-.30),(.10,-.62),(.42,-.40),(.62,-.70),(.70,-.30),(1.22,0),(.70,.30),(.62,.70),(.42,.40),(.10,.62),(.18,.30),(0,.05)]
+                else: pts=[(.06+1.05*t,(.44*math.sin(math.pi*min(1,t*1.02))**.75)*(1-.25*t)) for t in np.linspace(0,1,9)]; pts=pts+[(u,-v) for u,v in pts[::-1]]
+                d.polygon([T(u,v) for u,v in pts],fill=(*c,255)); hi=tuple(min(255,int(k*1.24)) for k in c); lo=tuple(int(k*.80) for k in c); half=[T(u,v) for u,v in pts if v>=0]; d.polygon(half+[T(0,0)],fill=(*lo,255)); d.line([T(-.18,0),T(1.05,0)],fill=(*hi,255),width=5)
+                if kind==0: d.line([T(.12,0),T(.55,.55)],fill=(*hi,255),width=3); d.line([T(.12,0),T(.55,-.55)],fill=(*hi,255),width=3)
+        a=np.asarray(im.resize((2048,2048),Image.LANCZOS)).astype(np.float32); bleed(a,7).save(O+f'feuilles_{name}_hd_d.png'); g=a[...,:3].mean(2)/255*(a[...,3]>90); nrm(gf(g*9,1.),.9).save(O+f'feuilles_{name}_hd_n.png')
 print('hd textures',sorted(f for f in os.listdir(O) if f.endswith('.png')))

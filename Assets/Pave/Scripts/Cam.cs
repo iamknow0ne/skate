@@ -1,7 +1,11 @@
 using UnityEngine;
 namespace Pave {
 // The filmer: rolls behind him, low and close, a little on his toe side so board and shoes are open to the lens. He sees walls and trees coming and moves in time, so nothing pops; the only cuts are resets.
-[DefaultExecutionOrder(100)] public class Cam : MonoBehaviour { public static Cam I; public static float Lens; public static bool steady; public static float Stop=6.3f; public int mode; public void Cut(){ snap=true; }
+[DefaultExecutionOrder(100)] public class Cam : MonoBehaviour { public static Cam I; public static float Lens; public static bool steady; public static float Stop=6.3f; public int mode; public void Cut(){ snap=true;
+#if !PAVE_WEB
+    Sky.Cut();
+#endif
+  }
   Camera c; Skate s; bool snap=true,wasAir,wasBail,focusOn; float dt,yw,ywV,yT=.34f,wait,Y,YV,aY,aV,y0,spd,spdV,act,actV,tr,trV,bl,blV,side=1,sideV,turn,turnV,yo,yoV,eo,eoV,L_,LV,lift,liftV,fov=54,fovV,b,bv,trauma,roll,rollV,soft; int wi; Vector3 pa,pb,err,fs,fsV,nud,nudV,upS=Vector3.up;
   // filmer, further back, fisheye: distance, height, sideways, field of view
   static readonly float[] D={2.42f,4.1f,1.42f},H={.68f,1.7f,.40f},W={.60f,.6f,.55f},V={50,52,92}; const int G=1<<L.Ground,GP=(1<<L.Ground)|(1<<L.Prop);

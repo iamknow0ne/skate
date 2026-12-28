@@ -3,6 +3,10 @@
 from geo_lib import *; import pickle,math,shapely.ops; from scipy.ndimage import map_coordinates,distance_transform_edt as edt; from PIL import Image,ImageDraw
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../'); Z=pickle.load(open(O+'Geo/zones.pkl','rb')); D=np.load(O+'Geo/dem.npz')['D0']; S=.25; rs=np.random.RandomState(9)
 nx,ny=int((X1-X0)/S)+1,int((Y1-Y0)/S)+1
+def read_inst(path):
+    b=open(path,'rb').read(); o=4; D_={}
+    for _ in range(struct.unpack_from('<i',b)[0]): l=struct.unpack_from('<i',b,o)[0]; nm=b[o+4:o+4+l].decode(); o+=4+l; c=struct.unpack_from('<i',b,o)[0]; D_[nm]=np.frombuffer(b,'<f4',c*7,o+4).reshape(-1,7); o+=4+c*28
+    return D_
 def ras(g):
     im=Image.new('L',(nx,ny),0); d=ImageDraw.Draw(im)
     for p in polys(g):
@@ -65,6 +69,19 @@ sd=Z['side'].difference(Z['plaza']).buffer(-.5); shapely.prepare(sd); q=np.stack
 KERB=.14
 for c in q:
     if smp(dr,c[0:1],c[1:2])[0]>1.9: d=axis(c); B.put('trappe',c[0],float(rd(*c))+KERB+.001,c[1],np.degrees(np.arctan2(-d[1],d[0])),rs.uniform(.7,1.5),1,rs.uniform(.8,1.3)); m_+=1
+ax=LineString([(-85,150),(-262,462)]); old=[]
+for nm in range(6): old+=[tuple(v[[0,2]]) for v in read_inst(O+'Geo/out/furniture.bytes').get('auto%d'%nm,[])]
+cars=0; nogo=paint.buffer(4.5); shapely.prepare(nogo); lane=road.buffer(-.85); shapely.prepare(lane)
+for l in L_:
+    if l.length<14: continue
+    s=rs.uniform(2,6)
+    while s<l.length-3:
+        a,b=np.array(l.interpolate(s-1).coords[0])[:2],np.array(l.interpolate(s+1).coords[0])[:2]; d=(b-a)/max(np.hypot(*(b-a)),1e-6); c0=(a+b)/2; s+=5.7
+        if ax.distance(Point(c0))>17 or rs.rand()<.42: continue
+        for k in(1,-1):
+            c=c0+np.array([d[1],-d[0]])*k*1.12
+            if lane.contains(LineString([c-d*2.2,c+d*2.2])) and not nogo.contains(Point(c)) and np.hypot(c[0]+144,c[1]-259)>15 and smp(dk,c[0:1],c[1:2])[0]<1.6 and all(np.hypot(c[0]-o[0],c[1]-o[1])>5.3 for o in old): B.put('auto%d'%rs.randint(0,6),c[0],float(rd(*c)),c[1],np.degrees(np.arctan2(-d[1],d[0]))); old.append(tuple(c)); cars+=1; break
+print('cars on Magenta',cars)
 print('patches',np_,'seams',ns,'covers',m_,'drains',len(gr)); print(B.save(O+'Geo/sol_hd.bin')); B.save_inst(O+'Geo/out/sol_hd.bytes')
 # ---- one colour per ground vertex, in the order of ground.bin
 b=open(O+'Geo/ground.bin','rb').read(); o=4; N=struct.unpack_from('<i',b)[0]; out=[struct.pack('<i',N)]; tot=0

@@ -43,7 +43,7 @@ void Mur(FragInputs i,inout SurfaceData s,int ti,float streak,float top,float h,
 float3 PvT(FragInputs i){ float3 N=normalize(i.tangentToWorld[2]); return normalize(float3(-N.z,0,N.x)+1e-5); }
 float3 PvRay(FragInputs i,float3 V){ return normalize(float3(dot(-V,PvT(i)),-V.y,max(dot(V,normalize(i.tangentToWorld[2])),.06))); }
 // a box room behind the pane: p on the glass, d the ray, S its size, o where the pane sits in the room's front. Returns the face hit (0 side 1 floor 2 ceiling 3 back)
-int PvBox(float2 p,float3 d,float3 S,float2 o,out float3 hp){ float3 a=float3(p+o,0); float dx=abs(d.x)<1e-4?1e-4:d.x,dy=abs(d.y)<1e-4?1e-4:d.y; float tx=((dx>0?S.x:0)-a.x)/dx,ty=((dy>0?S.y:0)-a.y)/dy,tz=S.z/d.z; float t=min(tz,min(tx,ty)); hp=a+d*t; return t==tz?3:t==tx?0:(dy>0?2:1); }
+int PvBox(float2 p,float3 d,float3 S,float2 o,out float3 hp){ float3 a=float3(clamp(p+o,.02,S.xy-.02),0); /* always start inside the room: outside, the ray runs backwards and the light blows up */ float dx=abs(d.x)<1e-4?1e-4:d.x,dy=abs(d.y)<1e-4?1e-4:d.y; float tx=((dx>0?S.x:0)-a.x)/dx,ty=((dy>0?S.y:0)-a.y)/dy,tz=S.z/d.z; float t=min(tz,min(tx,ty)); hp=a+d*t; return t==tz?3:t==tx?0:(dy>0?2:1); }
 #endif
 
 #if defined(_PAVE_VERRE)
@@ -55,7 +55,7 @@ void Verre(FragInputs i,float3 V,inout SurfaceData s,out float3 glow){ int id=Pv
   float2 cp=q+d.xy/d.z*.14; float u=cp.x/sz.x,fo=No(float2(cp.x*.9+k*7,k2+cp.y*.02)).g,fold=.62+.55*fo+.12*sin(cp.x*(60+k*50)+fo*7); float cov=0; float3 cc=float3(.60,.57,.50); int kind=(int)(k*8);
   if(kind<3){ cov=.62+.25*fold; if(kind==2) cov*=step(cp.y,sz.y*(.55+.2*k2)); } else if(kind<5){ cov=smoothstep(.02,-.02,.5-abs(u-.5)-.16-.07*sin(cp.y*1.3+k*5))*.97; cc=k3<.3?float3(.42,.16,.12):k3<.5?float3(.2,.26,.3):float3(.62,.55,.42); } else if(kind==5){ float e=sz.y*(.35+.5*k2); cov=step(e,cp.y)*.96; fold=.86+.1*step(.5,frac(cp.y*18)); }
   if(bas) cov=max(cov,.8*step(cp.y,sz.y*.55)); cov=saturate(cov); s.baseColor=cc*fold*cov*.66; glow*=1-cov*.9;
-  float dirt=No(q*.5+k*3).r; s.baseColor+=.012*dirt; s.metallic=0; s.perceptualSmoothness=lerp(.965,.9,saturate(dirt*1.6-.6)); s.ambientOcclusion=1; s.specularOcclusion=1;
+  float dirt=No(q*.5+k*3).r; s.baseColor+=.012*dirt; s.metallic=0; s.perceptualSmoothness=lerp(.87,.82,saturate(dirt*1.6-.6)); s.ambientOcclusion=1; s.specularOcclusion=1;
   // old panes: each leans a little, and is not quite flat
   float2 pane=float2(floor(q.x/sz.x*2),floor(q.y/sz.y*3)); float2 w=(No(q*.17+k*5).rg-.5)*.030+float2(H1(pane+id)-.5,H1(pane.yx+id*3.)-.5)*.034; s.normalWS=normalize(i.tangentToWorld[2]+T*w.x+float3(0,1,0)*w.y); }
 #endif
@@ -67,7 +67,7 @@ void Boutique(FragInputs i,float3 V,inout SurfaceData s,out float3 glow){ int id
   float E=((165+260*k)*on+190*exp(-hp.z*.7))*(.25+9.8*_PaveDay.x*_PaveDay.x); glow=c*E*float3(1,.90,.76)*lerp(1,.72,saturate(hp.z/S.z));
   // goods in the window, on a shelf half a metre deep
   float2 p1=q+d.xy/d.z*.30; float2 a1=float2(p1.x/2.05+k*.31,(p1.y-.02)/2.05); if(p1.x>-.3&&p1.x<sz.x+.3&&a1.y>0&&a1.y<.995){ float4 a=SAMPLE_TEXTURE2D_GRAD(_PaveShop,s_trilinear_repeat_sampler,float2((clamp(frac(a1.x),.004,.996)+cell.x)*.125,(a1.y+cell.y)*.25),ddx(q)*.061,ddy(q)*.122); float3 lt=a.rgb*((55+2000*_PaveDay.x*_PaveDay.x)*on+3200*saturate(1.1-p1.y*.18)*_PaveDay.x); glow=lerp(glow,lt,a.a); }
-  s.metallic=0; s.perceptualSmoothness=.965; s.ambientOcclusion=1; s.specularOcclusion=1; float sm=No(q*.6+k*4).r; s.baseColor=.012+saturate(sm-.55)*.05+exp(-q.y*9)*.02; float2 w2=(No(q*.08+k*5).rg-.5)*.012; s.normalWS=normalize(i.tangentToWorld[2]+T*w2.x+float3(0,1,0)*w2.y); }
+  s.metallic=0; s.perceptualSmoothness=.87; s.ambientOcclusion=1; s.specularOcclusion=1; float sm=No(q*.6+k*4).r; s.baseColor=.012+saturate(sm-.55)*.05+exp(-q.y*9)*.02; float2 w2=(No(q*.08+k*5).rg-.5)*.012; s.normalWS=normalize(i.tangentToWorld[2]+T*w2.x+float3(0,1,0)*w2.y); }
 #endif
 
 #if defined(_PAVE_BOIS) // painted joinery: uv in metres. _Pv.y: 0 colour from the id, 1 keep the material's colour
@@ -107,9 +107,9 @@ void GetSurfaceAndBuiltinData(FragInputs input,float3 V,inout PositionInputs pos
 #if defined(_PAVE_MUR)
   { int k=PvId(); if(k>0){ k-=1; Mur(input,s,k&31,0,input.color.g,2.8,0,input.texCoord0.xy+(k>>5)*.37); } else Mur(input,s,(int)(input.color.r*255+.5),input.color.b,input.texCoord1.y,input.texCoord1.x,(int)(input.color.a*255+.5),input.texCoord0.xy); }
 #elif defined(_PAVE_VERRE)
-  float3 glow; Verre(input,V,s,glow); b.emissiveColor=glow;
+  float3 glow; Verre(input,V,s,glow); b.emissiveColor=clamp(glow,0,60000);
 #elif defined(_PAVE_BOUTIQUE)
-  float3 glow; Boutique(input,V,s,glow); b.emissiveColor=glow;
+  float3 glow; Boutique(input,V,s,glow); b.emissiveColor=clamp(glow,0,60000);
 #elif defined(_PAVE_BOIS)
   Bois(input,s);
 #elif defined(_PAVE_BANNE)
