@@ -1,7 +1,7 @@
 # Where the movement comes from
 
 **The body (since 28 December 2026) plays back real skaters' recorded movement.** Hips, spine, head, arms and legs come from
-15 clips of the [RoMo-SMPL](https://huggingface.co/datasets/RoMoDataset/RoMo-SMPL) dataset: 3D body motion that its authors
+28 clips of the [RoMo-SMPL](https://huggingface.co/datasets/RoMoDataset/RoMo-SMPL) dataset: 3D body motion that its authors
 recovered from ordinary public videos with a method called GVHMR, at 30 frames a second. It is not studio motion capture, and
 the dataset does not name the skaters.
 
@@ -11,12 +11,16 @@ otherwise used commercially, with these clips in it. `Assets/Pave/Resources/move
 
 | Used for | Clips (dataset row) |
 |---|---|
-| Kickflips, heelflips, 360 flips, varials | kick1 18174, kick2 52159, kick3 39230 |
+| Kickflips, varials | kick1 18174, kick2 52159, kick3 39230 |
+| Heelflips | heel1 3162, heel2 9519 |
+| 360 flips | tre1 32279, tre2 5987 |
+| Half turns: ollies | half1 39218, half5 37793 (backside); half2 39280, half3 10920, half4 16114 (frontside) |
+| Half turns: kickflips | khalf1 52159, khalf2 6677 (frontside) |
 | Ollies, spins, late flips | ollie1 39225, ollie2 39236, ollie4 31023; ollie3 28956 for long flights |
 | Shove-its | shuv1 47257, shuv2 17944 |
 | Grinds, slides, powerslide | grind1 41572, grind2 34127 |
 | Rolling, standing, turning, manuals | ride1 15262, ride2 2278, bal 45155 |
-| Pushing and the foot brake | push 17891 |
+| Pushing and the foot brake | push 17891, push2 10775, push3 6678 |
 
 What still comes from the game, on top of the clips:
 
@@ -24,7 +28,7 @@ What still comes from the game, on top of the clips:
 - the feet when they are on the board, the pushing foot while it is on the ground, and a hand holding the board;
 - the lean in turns, shoulders winding up before a spin, a deeper dip after a big drop, looking where he is going.
 
-Limits: a trick without its own clip borrows the nearest one (a heelflip uses kickflip clips, for example). Goofy, switch and nollie are
+Limits: a trick without its own clip borrows the nearest one (a hardflip uses a kickflip clip, for example). Goofy, switch and nollie are
 mirrored. Hands and fingers are not in the data. Clips are stretched to fit the flight time. Grabs, no complies, bonelesses and
 impossibles are a clip plus a hand or foot placed by code.
 
@@ -154,3 +158,22 @@ A swipe on a phone looked rigid. `FluidTest` plays that swipe and writes every j
 On a phone the flips used to be solved at the moment of the pop, which stopped the picture. `Flights.Bake` solves them
 beforehand on the Mac into `Resources/flights.bytes`. Run it again (`Flights.Bake` in play mode) after any change to
 `BoardBody.cs`, `Height` or `Flips`.
+
+## Turns, heelflip, 360 flip and push, from new clips (29 December)
+
+**Turns.** Seven recorded half turns and [this frontside 180](https://www.youtube.com/watch?v=4iMhCIjQCoQ) agree: when the tail hits the
+ground the shoulders have already turned 40 to 80 degrees and the hips 20 to 50, while the board has hardly turned. The board catches up in
+the air, and the body finishes unwinding about a third of a second after landing. The game used to turn everything together, like a
+turntable. Now `RiderTurn.Swing` plays a recorded half turn (two of them end to end for a 360) and `SkateAir.Turned` turns the board late.
+
+**Heelflip.** In the footage the front foot leaves about 40 cm out over the toe side, sole flat and knee high, and the back foot hangs toes
+down. Two recorded heelflips replace the borrowed kickflip, and the foot path in `BoardBody` follows that kick.
+
+**360 flip.** The board stands near vertical while it turns, and the legs scissor: front foot far forward and high, back foot behind.
+Two recorded 360 flips are now used, and the front foot leaves at .066 s.
+
+**Push.** From "Proper pushing form" (bvXAHL_oaY8, 1:40 to 1:42) and three clips: the trunk goes down to about 50 degrees, the
+standing knee bends as the pushing foot plants, the trailing leg rises behind, the arms swing against the legs. Three different strides
+alternate. From standing the strides are short and quick (11 km/h after 1.2 s), then long and easy (.98 s swing at speed).
+
+Tricks that still borrow a clip: hardflip, inward heelflip, laser flip, shove-its. Impossible, no comply and boneless are still built by hand.

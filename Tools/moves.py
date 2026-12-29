@@ -27,14 +27,23 @@ C=dict(
  shuv1=(47257,'trick',112,165,None),shuv2=(17944,'trick',50,82,None),flip4=(23333,'trick',27,80,None,42,57),
  grind1=(41572,'trick',34,131,None,64,78),grind2=(34127,'trick',8,119,None,42,57),
  ride1=(15262,'ride',14,34,None),ride2=(2278,'ride',22,49,None),ride3=(33065,'ride',43,50,None),bal=(45155,'ride',10,117,None),
- push=(17891,'push',0,65,None))
+ push=(17891,'push',0,65,None),
+ # 29 December: real heelflips and 360 flips, half turns both ways (alone and with a kickflip), two more ways to push
+ heel1=(3162,'trick',334,372,None,342,356),heel2=(9519,'trick',126,154,None,134,150),
+ tre1=(32279,'trick',34,59,None,44,57),tre2=(5987,'trick',2,44,None,12,23),
+ half1=(39218,'spin',2,56,None,14,29),half2=(39280,'spin',116,170,None,129,140),half3=(10920,'spin',58,106,None,72,83),half4=(16114,'spin',10,62,None,27,36),half5=(37793,'spin',280,330,None,293,305),
+ khalf1=(52159,'spin',108,156,None,124,137),khalf2=(6677,'spin',50,89,None,62,74),
+ push2=(10775,'push2',24,119,'L'),push3=(6678,'push2',0,61,'L'))
+# share of a half turn done, from the pop to the landing: the board waits for the shoulders, then comes round (measured on the seven clips; the same table is in SkateAir.cs)
+TU=np.array([0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1.]); TC=np.array([0,.012,.05,.13,.26,.42,.59,.74,.86,.95,1.])
 def build(D,only=None,log=True):
     out={}
+    global sense; sense={}
     for n,(row,kind,a,b,front,*fix) in C.items():
         X,W=fk(D[row]); X,W=smooth(X,W,.7 if kind=='trick' else 1.6 if kind=='ride' else .9); b=min(b,len(X)-1)
         pop=land=0; L=X[:,7]; R=X[:,8]
         lf=np.minimum(X[:,10,1],L[:,1]-.055); rf=np.minimum(X[:,11,1],R[:,1]-.055)
-        if kind=='trick':
+        if kind in('trick','spin'):
             vy=np.gradient(X[:,0,1])*30; w=np.arange(a,min(a+26 if n[:5]!='grind' else a+34,b)); c=max(w[np.argmax(vy[w])],a+3)
             g0=np.percentile(np.minimum(lf,rf)[a:c],30); k=c
             while k<b and min(lf[k],rf[k])-g0<.045: k+=1
@@ -51,13 +60,19 @@ def build(D,only=None,log=True):
         def axis(i): d=(L-R)[i].mean(0); return np.arctan2(d[0],d[2])
         def mid(i): return ((L+R)/2)[i].mean(0)
         T=len(X); t=np.arange(T)
-        if kind=='trick':
+        if kind in('trick','spin'):
             i0=np.arange(max(a,pop-6),pop-1); i1=np.arange(land+1,min(land+7,b+1)); i1=i1 if len(i1) else np.array([land])
             y0,y1=axis(i0),axis(i1); y1=y0+(y1-y0+np.pi)%(2*np.pi)-np.pi
             if abs(y1-y0)>1.0: y1=y0
-            u=np.clip((t-pop)/max(land-pop,1),0,1); yaw=y0+(y1-y0)*u; m0,m1=mid(i0),mid(i1); org=m0+(m1-m0)*u[:,None]
+            u=np.clip((t-pop)/max(land-pop,1),0,1); yaw=y0+(y1-y0)*u
+            if kind=='spin':
+                fy=np.unwrap(np.arctan2((L-R)[:,0],(L-R)[:,2])); sg=np.sign(fy[min(land+2,b)]-fy[pop-2]); yaw=y0+sg*np.pi*np.interp(u,TU,TC); sense[n]='F' if sg>0 else 'B'
+            m0,m1=mid(i0),mid(i1); org=m0+(m1-m0)*u[:,None]
             gr0=np.percentile(low(X)[i0],30); gr1=np.percentile(low(X)[i1],30); org[:,1]=gr0+(gr1-gr0)*u
             dur=(land-pop)/30; tt=np.clip((t-pop)/30,0,dur); arc=.5*G*tt*(dur-tt)
+        elif kind=='push2':
+            d=R-L; d[:,1]=0; ii=np.arange(a,b+1); c=np.linalg.svd(d[ii]-d[ii].mean(0),full_matrices=False)[2][0]; k_=ii[np.argmax(np.linalg.norm(d[ii],axis=1))]; c=c if d[k_]@c<0 else -c
+            yaw=np.full(T,np.arctan2(c[0],c[2])); org=np.stack([L[:,0],np.full(T,np.percentile(low(X)[ii],20)),L[:,2]],1)-c*.167; arc=np.zeros(T)
         elif kind=='push':
             i=np.arange(46,60); yaw=np.full(T,axis(i)); org=np.stack([L[:,0],np.full(T,np.percentile(low(X),20)),L[:,2]],1); arc=np.zeros(T)
             f0=np.array([np.sin(yaw[0]),0,np.cos(yaw[0])]); org=org-f0*.167 # his standing foot stays on the front bolts
@@ -78,8 +93,8 @@ def build(D,only=None,log=True):
         A=np.array(rows,np.float32); qs=A[:,3:35].reshape(len(A),8,4)
         for k in range(1,len(A)): 
             s=np.sign((qs[k]*qs[k-1]).sum(-1)); s[s==0]=1; qs[k]*=s[:,None]
-        A[:,3:35]=qs.reshape(len(A),32); out[n]=(kind,pop-a if kind=='trick' else 0,land-a if kind=='trick' else 0,A,Y[a:b+1])
-        if log: print(f'{n:7s} row {row} front {f} frames {len(A)} pop {pop-a} ({(pop-a)/30:.2f}s) land {land-a} (air {(land-pop)/30:.2f}s) hips {A[0,1]:.2f} low {A[:,1].min():.2f} high {A[:,1].max():.2f} twist {np.degrees(yaw[min(land+1,T-1)]-yaw[a]):.0f}')
+        A[:,3:35]=qs.reshape(len(A),32); out[n]=(kind,pop-a if kind in('trick','spin') else 0,land-a if kind in('trick','spin') else 0,A,Y[a:b+1])
+        if log: print(f'{n:7s} row {row} front {f} frames {len(A)} pop {pop-a} ({(pop-a)/30:.2f}s) land {land-a} (air {(land-pop)/30:.2f}s) hips {A[0,1]:.2f} low {A[:,1].min():.2f} high {A[:,1].max():.2f} twist {np.degrees(yaw[min(land+1,T-1)]-yaw[a]):.0f} {sense.get(n,"")}')
     return out
 if __name__=='__main__':
     D={k[1]:v for k,v in pickle.load(open(sys.argv[1],'rb')).items()}; O=build(D)
