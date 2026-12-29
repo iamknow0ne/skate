@@ -109,9 +109,9 @@ def build(D,only=None,log=True):
         return (kd,pw,pw+la-pa,np.array(rows,np.float32),Ya)
     # two recordings end badly just after touching down (a squat on a box; cut three frames later): they borrow the landing of their twin
     def tail(w,src):
-        kd,pw,lw,Aw,Yw=out[w]; _,ps,ls,As,Ys=out[src]; rows=[Aw[i] for i in range(lw-4)]
-        for i in range(-4,len(As)-ls):
-            q0=Aw[min(lw+i,len(Aw)-1)]; q1=As[ls+i].copy(); a0=min(1,max(0,(i+4)/8)); a0=a0*a0*(3-2*a0)
+        kd,pw,lw,Aw,Yw=out[w]; _,ps,ls,As,Ys=out[src]; rows=[Aw[i] for i in range(lw-8)]
+        for i in range(-8,len(As)-ls):
+            q0=Aw[min(lw+i,len(Aw)-1)]; q1=As[ls+i].copy(); a0=min(1,max(0,(i+8)/14)); a0=a0*a0*(3-2*a0)
             for b in range(8):
                 z=slice(3+b*4,7+b*4)
                 if q0[z]@q1[z]<0: q1[z]*=-1

@@ -197,4 +197,17 @@ In the code: `BoardBody.Wrap` is the impossible, from tables read off the film (
 flip with a half turn is solved in the street's frame (a frontside flip is a hardflip, a backside one a varial kickflip) and then written
 down in the skater's own turning frame. `BoardBody.Clear` lifts a steep board that would dip into the ground just after the pop.
 
-Still borrowed: hardflip, inward heelflip and shove-its use other tricks' body clips. No comply and boneless are built by hand.
+## Hardflip, inward heelflip, shove-its, no comply and boneless (29 December, evening)
+
+| Trick | Film | What it shows | What changed |
+|---|---|---|---|
+| Hardflip | [aMCuW4PdoDQ](https://www.youtube.com/watch?v=aMCuW4PdoDQ) | The board stands on end between the legs; the front foot is pulled up high, above the nose, the back leg hangs | Front foot path; the double flip's body (front leg thrown forward) |
+| Inward heelflip | [baNXlQpNFyY](https://www.youtube.com/watch?v=baNXlQpNFyY) | The front knee comes up to the chest, the back leg swings out behind him, then both feet meet over the board | Both foot paths; the heelflip's body |
+| Backside shove-it | [xvaNfjEY2hc](https://www.youtube.com/watch?v=xvaNfjEY2hc) | Both knees come up together, the feet wait side by side | Both foot paths; a tucked jump for the body |
+| No comply | [HrN17OWEJBQ](https://www.youtube.com/watch?v=HrN17OWEJBQ), [N07q3OJTt7E](https://www.youtube.com/watch?v=N07q3OJTt7E) | The tail rides on the back foot against the shin of the standing leg, nose up to about 65 degrees, underside to the front; the foot slides from the tail to the middle and levels it | `BoardBody.Step_`: board and back foot move as one |
+| Boneless | [8Qk-M0sFlIs](https://www.youtube.com/watch?v=8Qk-M0sFlIs) | The hand holds the toe edge and brings the board up to the hip, tilted, back foot on it; he jumps off the front leg and puts it under him | `BoardBody.Step_`, and he no longer folds flat |
+
+The no comply and the boneless follow paths read off the film, like the impossible: they are guided, not free physics. With a flip or a shove-it
+on top they still use the older script. `kick2` was taken out of the double flips and never given to the hardflip: it is a frontside half turn, and left him twisted.
+
+There is no recorded clip of a real hardflip, inward heelflip, no comply or boneless in the set: their bodies are the nearest real clips, steered by the feet.

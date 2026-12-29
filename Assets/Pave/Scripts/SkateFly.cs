@@ -4,6 +4,8 @@ namespace Pave {
 public partial class Skate {
   BoardBody fp; float fk=240; public bool fly; bool met; Quaternion fq=Quaternion.identity; float fyaw,flT0,setT=9,fhc; Vector3 foff,foff0,rho,rhoV,setP,setV; int fsx=1,fsz=1; uint flips; readonly Vector3[] ftL=new Vector3[2];
   public static string LastFlight=""; public static string FlightInfo()=>LastFlight; public BoardBody Flight=>fp;
+  // tricks whose whole flight is worked out beforehand: everything but a no comply or a boneless with a flip or a shove-it on top
+  static bool Whole(Pop p)=>p.kind<2||p.flip==0&&p.shuv==0;
   // canonical (regular, off the tail) to this skater
   Vector3 Cv(D3 a)=>new Vector3((float)a.x*fsx,(float)a.y,(float)a.z*fsz); Vector3 Cw(D3 a)=>new Vector3((float)a.x*fsz,(float)a.y*fsx*fsz,(float)a.z*fsx); Quaternion Cq(Dq a)=>new Quaternion((float)a.x*fsz,(float)a.y*fsx*fsz,(float)a.z*fsx,(float)a.w);
   // solving takes a few milliseconds, so it is done while he winds up (the last flight of each kind is where the next search starts); if the real pop turns out different it is solved again
@@ -17,7 +19,7 @@ public partial class Skate {
 #endif
   }
   // the half turn he is about to make, in the board's own terms (backside is +1), so that the flip can be solved with it. A full turn is left to the body alone
-  int wantT; int WantTurn(Pop p){ if(p.flip==0||p.shuv!=0||p.kind!=0||st==St.Grind) return 0; float x=Inp.c.move.x; if(turnW!=0&&Wind-turnAt<=.13f&&Mathf.Abs(x)<.25f) x=turnW; if(Mathf.Abs(x)<=Tw||wound&&Mathf.Abs(x)>.8f) return 0; return (x>0?1:-1)*(Mir?-1:1)*(p.nose?-1:1); }
+  int wantT; int WantTurn(Pop p){ if(p.flip==0||p.shuv!=0||p.kind!=0||st==St.Grind) return 0; float x=Inp.c.move.x; if(turnW!=0&&Wind-turnAt<=LetGo&&Mathf.Abs(x)<.25f) x=Mathf.Clamp(turnW,-.79f,.79f); if(Mathf.Abs(x)<=Tw||wound&&Mathf.Abs(x)>.8f) return 0; return (x>0?1:-1)*(Mir?-1:1)*(p.nose?-1:1); }
   float Hold(float fold,float left)=>Mathf.Max(liftTo+.012f,fold*Mathf.Lerp(.18f,1,SS(-.01f,.21f,left))-.014f);
   BoardBody.Job Order(Pop p,float air,float fold,out float tc){ Flips(p,air); tc=flipDelay+flipDur; float ri,fo; Height(p,surf,out ri,out fo); var j=BoardBody.Make(Fam(p),-p.flip,p.shuv,tc,Hold(fold,air-tc),p.snap,(flips+1)*7919u+(uint)(Mathf.Clamp01(p.snap)*977)+(uint)(Mathf.Clamp01(p.power)*331),wantT,air); j.vy=Mathf.Sqrt(2*G*ri); return j; }
   void Presolve(Pop p){
@@ -25,7 +27,7 @@ public partial class Skate {
     if(p.flip==0&&p.shuv==0) return; if(ax!=0){ int d=(Mir?-ax:ax)<0?-1:1; if(p.flip!=0&&(p.flip<0)==(d<0)&&Mathf.Abs(p.flip)<3) p.flip+=d; else if(p.flip==0&&Mathf.Abs(p.shuv)<3) p.shuv+=p.shuv>0?1:-1; } wantT=WantTurn(p); if(pre!=null&&pre.p.flip==p.flip&&pre.p.shuv==p.shuv&&pre.p.nose==p.nose&&pre.turn==wantT) return; float r,f; Height(p,surf,out r,out f); float lt=liftTo; liftTo=0; var a=new Ahead_{p=p,turn=wantT,air=2*Mathf.Sqrt(2*r/G)}; float tc; var j=Order(p,a.air,f,out tc); liftTo=lt; pre=a; System.Threading.Tasks.Task.Run(()=>{ var b=new BoardBody(); b.Pop(j); a.b=b; a.done=true; });
 #endif
   }
-  void Launch(Pop p){ fsx=Mir?-1:1; fsz=p.nose?-1:1; wantT=WantTurn(p); float tc; var j=Order(p,ttg,liftK,out tc); BoardBody b=null; if(p.kind==1){ b=new BoardBody(); b.Wrap(j); pre=null; Begin(b,0,(float)j.hc); return; } if(pre!=null&&pre.turn==wantT&&pre.p.flip==p.flip&&pre.p.shuv==p.shuv&&Mathf.Abs(pre.air-ttg)<.035f){ for(int i=0;i<40&&!pre.done;i++) System.Threading.Thread.Sleep(1); if(pre.done&&pre.b.FP!=null&&Mathf.Abs((float)pre.b.J.hc-(float)j.hc)<.05f) b=pre.b; } pre=null;
+  void Launch(Pop p){ fsx=Mir?-1:1; fsz=p.nose?-1:1; wantT=WantTurn(p); float tc; var j=Order(p,ttg,liftK,out tc); BoardBody b=null; if(p.kind==1){ b=new BoardBody(); b.Wrap(j); pre=null; Begin(b,0,(float)j.hc); return; } if(p.kind>1){ b=new BoardBody(); b.Step_(j,p.kind==3); pre=null; Begin(b,0,(float)j.hc); return; } if(pre!=null&&pre.turn==wantT&&pre.p.flip==p.flip&&pre.p.shuv==p.shuv&&Mathf.Abs(pre.air-ttg)<.035f){ for(int i=0;i<40&&!pre.done;i++) System.Threading.Thread.Sleep(1); if(pre.done&&pre.b.FP!=null&&Mathf.Abs((float)pre.b.J.hc-(float)j.hc)<.05f) b=pre.b; } pre=null;
 #if PAVE_WEB
     b=(wantT!=0?Flights.Pick(-p.flip,wantT*10,tc,flips):null)??Flights.Pick(-p.flip,p.shuv,tc,flips);
 #endif
@@ -37,7 +39,7 @@ public partial class Skate {
   void Begin(BoardBody b,float yaw0,float hc){ if(b.FP==null){ fly=false; own=cur.shuv!=0; return; } flips++; fk=240; fp=b; fly=true; met=false; own=false; caught=false; flT0=airT; fyaw=yaw0; fhc=hc-(float)b.J.hc; flipDelay=airT; flipDur=b.n/240f; Note(); Sample(0); }
   void Note(){ var b=fp; LastFlight=$"{(b.ok?"solved":"LED")} off {b.err*57.3:F2} deg, flick {b.flick.x:F0} {b.flick.y:F0} {b.flick.z:F0}, most {b.peakF:F0} N, {b.n/240f:F3} s, {(b.Ro[b.n]-b.Ro[b.n-6])*57.3*40:F0} deg/s, shoe-board overlap {b.wPen*1000:F1} mm, contact gap {b.wGap*1000:F1} mm"; }
   void Sample(float t){ float x=Mathf.Clamp(t*fk,0,fp.E); int i=Mathf.Min((int)x,fp.E-1); float a=x-i; var q0=fp.Q[i]; var q1=fp.Q[i+1]; fq=Quaternion.Slerp(Cq(q0),Cq(q1),a); var o0=fp.P[i]-q0.R(new D3(0,BoardBody.Cy,0)); var o1=fp.P[i+1]-q1.R(new D3(0,BoardBody.Cy,0)); var o=Vector3.Lerp(Cv(o0),Cv(o1),a); var w=rot*o; lift=w.y+fhc*SS(0,fp.n,x); foff=w-Vector3.up*w.y; flipA=(float)(fp.Ro[i]+(fp.Ro[i+1]-fp.Ro[i])*a)*57.29578f*fsx; shuvA=fyaw+(float)(fp.Ya[i]+(fp.Ya[i+1]-fp.Ya[i])*a)*57.29578f*fsx*fsz; pitch=-(float)(fp.El[i]+(fp.El[i+1]-fp.El[i])*a)*57.29578f*fsz;
-    for(int k=0;k<2;k++){ int m=fsz>0?k:1-k; ftL[m]=rot*Vector3.Lerp(Cv(fp.FP[k][i]),Cv(fp.FP[k][i+1]),a)+Vector3.up*(fhc*SS(0,fp.n,x)); FootT[m]=rot*Vector3.Slerp(Cv(fp.FT[k][i]),Cv(fp.FT[k][i+1]),a); FootN[m]=rot*Vector3.Slerp(Cv(fp.FN[k][i]),Cv(fp.FN[k][i+1]),a); FootW[m]=1; } }
+    for(int k=0;k<2;k++){ int m=fsz>0?k:1-k; ftL[m]=rot*Vector3.Lerp(Cv(fp.FP[k][i]),Cv(fp.FP[k][i+1]),a)+Vector3.up*(fhc*SS(0,fp.n,x)); FootT[m]=rot*Vector3.Slerp(Cv(fp.FT[k][i]),Cv(fp.FT[k][i+1]),a); FootN[m]=rot*Vector3.Slerp(Cv(fp.FN[k][i]),Cv(fp.FN[k][i+1]),a); FootW[m]=cur.kind>1&&k==0&&!met?SS(.50f,.80f,x/fp.n):1; } }
   // at sample n the front shoe meets the grip (that is when it sounds), at E both stand on it and the board is quiet
   void Fly(Cmd c,float dt){ float t=airT-flT0; if(!met&&t*fk>=fp.n){ met=true; Snd("catch",.55f); } if(t*fk<fp.E){ Sample(t); return; } Sample(fp.E/fk); Catch(); }
   // what little is left of its motion dies in the legs: a stiff, critically damped hold

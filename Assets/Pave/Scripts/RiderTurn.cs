@@ -7,7 +7,7 @@ public partial class Rider {
     if(t!=0){ bool bs=(t>0)^s.Mir,fs=!(bs^nose); if(tk!=null&&tk.Half&&tk.Front==fs) return; if(pop&&s.airT>.13f) return; if(tk!=null) src=-1; tk=Take.Turn(fs,fam>0); }
     else if(tk!=null&&tk.Half&&(wnd||load||s.airT>.12f&&airU<.45f)){ tk=Take.Pick(Perf(fam,wnd?s.Pend.flip:pop?s.Cur.flip:0,nose),0); src=-1; } }
   // a laser flip is a heelflip for the body; a nollie and a fakie have performances of their own
-  int Perf(int fam,int flip,bool nose)=>fam==5&&flip>0?11:fam==-1&&nose?12:fam;
+  int Perf(int fam,int flip,bool nose)=>fam==5&&flip>0?11:fam==4&&flip>0?13:fam==-1&&nose?12:fam;
   // frames of each way to push: reaching for the ground, planted, toe-off, the leg coming through, back over the board
   struct Way { public string n; public float r0,r1,t,s,e; } static readonly Way[] W={ new Way{n="push2",r0=3,r1=15.5f,t=28,s=50,e=57},new Way{n="push",r0=6.5f,r1=12,t=19.5f,s=33,e=44},new Way{n="push3",r0=10,r1=24.5f,t=30.5f,s=43,e=46} }; int w0,w1; int phW=-1;
   static int Next(){ float r=Random.value; return r<.5f?0:r<.75f?1:2; } public static int way=-1; public static string Way_(int k){ way=k; return "push "+k; }

@@ -24,7 +24,7 @@ public class Hud : MonoBehaviour { public static Hud I; static readonly Color In
   static Texture2D Fade(int w,int h){ var t=new Texture2D(w,h,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp}; var p=new Color32[w*h]; for(int y=0;y<h;y++) for(int x=0;x<w;x++){ float u=w>1&&h>1?new Vector2(x/(w-1f)*2-1,y/(h-1f)*2-1).magnitude:w>1?x/(w-1f):y/(h-1f); u=1-Mathf.Clamp01(u); p[y*w+x]=new Color32(255,255,255,(byte)(255*u*u*(3-2*u))); } t.SetPixels32(p); t.Apply(false,true); return t; }
 
   // ---------- pieces
-  void Size(){ px=fake.x>0?fake:new Vector2(Screen.width,Screen.height); float w=Mathf.Max(px.x,1),h=Mathf.Max(px.y,1); tall=w<h; small=!tall&&Inp.thumb; S=tall?Mathf.Min(w/780,h/1380):small?Mathf.Min(h/800,w/1440):Mathf.Min(h/1080,w/1440); cv.scaleFactor=S; W=w/S; H=h/S; M=tall?56:small?96:112+Mathf.Max(0,W-1920)*.25f; top=fake.x>0?(tall?94:0):Mathf.Max(0,Screen.height-Screen.safeArea.yMax)/S; if(!tall&&fake.x<=0) M=Mathf.Max(M,Screen.safeArea.xMin/S+40); }
+  void Size(){ px=fake.x>0?fake:new Vector2(Screen.width,Screen.height); float w=Mathf.Max(px.x,1),h=Mathf.Max(px.y,1); tall=w<h; small=!tall&&Inp.thumb; S=tall?Mathf.Min(w/780,h/1380):small?Mathf.Min(h/800,w/1440):Mathf.Min(h/1080,w/1440); cv.scaleFactor=S; W=w/S; H=h/S; M=tall?56:small?96:112+Mathf.Max(0,W-1920)*.25f; safe0=Inp.safe; top=fake.x>0?(tall?94:0):Mathf.Max(safe0.y,Screen.height-Screen.safeArea.yMax)/S; if(!tall&&fake.x<=0) M=Mathf.Max(M,Mathf.Max(safe0.x,safe0.z,Screen.safeArea.xMin)/S+40); if(tall) H-=safe0.w/S; } Vector4 safe0;
   static RectTransform Full(Transform p,string n){ var g=new GameObject(n,typeof(RectTransform)); g.transform.SetParent(p,false); var r=(RectTransform)g.transform; r.anchorMin=Vector2.zero; r.anchorMax=Vector2.one; r.offsetMin=r.offsetMax=Vector2.zero; return r; }
   static Image Img(RectTransform r,Color c){ var i=r.gameObject.AddComponent<Image>(); i.color=c; i.raycastTarget=false; return i; }
   RectTransform Box(Transform p,float x,float y,float w,float h,Color c){ var r=new GameObject("b",typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(p,false); r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1); r.anchoredPosition=new Vector2(x,-y); r.sizeDelta=new Vector2(w,h); Img(r,c); return r; }
@@ -39,7 +39,7 @@ public class Hud : MonoBehaviour { public static Hud I; static readonly Color In
 
   // the word mark: art in F/mark, 2048 x 1024 with the letters 1000 px to the em, baseline at 860, first letter at 40
   void Mark(float em){ if(!mark){ var r=new GameObject("mark",typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(root,false); mark=r.gameObject.AddComponent<RawImage>(); mark.texture=Resources.Load<Texture2D>("F/mark"); mark.raycastTarget=false; r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1); } float y=MarkY(em); var q=mark.rectTransform; q.sizeDelta=new Vector2(2.048f*em,1.024f*em); q.anchoredPosition=new Vector2(M-.040f*em,-(y-.860f*em)); mark.gameObject.SetActive(true); q.SetAsLastSibling(); }
-  float Em=>tall?300:Mathf.Clamp(H*.30f,220,340); float MarkY(float em)=>tall?top+90+em*.70f:H*.105f+em*.70f;
+  float Em=>tall?300:Mathf.Clamp(H*.30f,220,340); float MarkY(float em)=>tall?top*(safe0.y>0?.62f:1)+90+em*.70f:H*.105f+em*.70f;
   Text msg; RectTransform loadBar; void Loading(){ if(load) Destroy(load.gameObject); load=Full(root,"load"); Mark(Em); float y=MarkY(Em)+(tall?110:86); msg=Tx(load,"Laying out Place de la République and the canal",M,y,tall?32:30,f,Dim); float w=Mathf.Min(W-2*M,640); Box(load,M,y+34,w,4,new Color(1,1,1,.15f)); loadBar=Box(load,M,y+34,0,4,Red); }
 
   // ---------- in play
@@ -57,7 +57,7 @@ public class Hud : MonoBehaviour { public static Hud I; static readonly Color In
   public void Quiet(){ running=false; nmT=9; } public void Toast(string s){ Say(toast,"✓  "+s); toT=0; } public void Place(string s){ Say(place,s); plT=0; }
   static float Life(float t,float len)=>Mathf.Clamp01(t/.08f)*(1-Mathf.InverseLerp(len,len+.35f,t));
 
-  void Update(){ var now=fake.x>0?fake:new Vector2(Screen.width,Screen.height); if(now!=px||wasThumb!=Inp.thumb) Relay(); float ud=Mathf.Min(Time.unscaledDeltaTime,.1f);
+  void Update(){ var now=fake.x>0?fake:new Vector2(Screen.width,Screen.height); if(now!=px||wasThumb!=Inp.thumb||safe0!=Inp.safe) Relay(); float ud=Mathf.Min(Time.unscaledDeltaTime,.1f);
     if(!Game.live){ if(loadBar) loadBar.sizeDelta=new Vector2(Mathf.Min(W-2*M,640)*City.progress,4); return; } if(load){ Destroy(load.gameObject); load=null; } if(veil){ warm+=ud; if(warm>.35f) veilG.alpha-=ud*1.1f; if(veilG.alpha<=0){ Destroy(veil.gameObject); veil=null; } }
     Game.Tick(Time.deltaTime); Sky.Adapt(); Pages(ud); if(!cv) return; bool inp=!Game.paused; playG.alpha=Mathf.MoveTowards(playG.alpha,inp?1:0,ud*6); if(playG.alpha>0) Playing(ud); Mouse_(ud); }
   float warm; bool wasThumb; void Relay(){ wasThumb=Inp.thumb; Size(); string a=nm.text,b=tot.text,d=chain.text; float t=nmT; Color kc=nm.color; InPlay(); Say(nm,a); Say(tot,b); Say(chain,d); Beside(); nmT=t; nm.color=kc; /* the line he is on outlives a new window size */ if(load) Loading(); else if(cur!=null){ int k=lit?rows.IndexOf(lit):0; Build(cur); if(k>0&&k<rows.Count) rows[k].Select(); pageG.alpha=1; } }
