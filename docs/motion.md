@@ -1,7 +1,7 @@
 # Where the movement comes from
 
 **The body (since 28 December 2026) plays back real skaters' recorded movement.** Hips, spine, head, arms and legs come from
-28 clips of the [RoMo-SMPL](https://huggingface.co/datasets/RoMoDataset/RoMo-SMPL) dataset: 3D body motion that its authors
+31 clips of the [RoMo-SMPL](https://huggingface.co/datasets/RoMoDataset/RoMo-SMPL) dataset: 3D body motion that its authors
 recovered from ordinary public videos with a method called GVHMR, at 30 frames a second. It is not studio motion capture, and
 the dataset does not name the skaters.
 
@@ -14,6 +14,9 @@ otherwise used commercially, with these clips in it. `Assets/Pave/Resources/move
 | Kickflips, varials | kick1 18174, kick2 52159, kick3 39230 |
 | Heelflips | heel1 3162, heel2 9519 |
 | 360 flips | tre1 32279, tre2 5987 |
+| Double flips | dbl1 22455 |
+| Backside flips | bk2, bk3: the take-off of half5 / half1 joined to the folded turn of 24836 |
+| Nollies and fakies | nol1 12301 |
 | Half turns: ollies | half1 39218, half5 37793 (backside); half2 39280, half3 10920, half4 16114 (frontside) |
 | Half turns: kickflips | khalf1 52159, khalf2 6677 (frontside) |
 | Ollies, spins, late flips | ollie1 39225, ollie2 39236, ollie4 31023; ollie3 28956 for long flights |
@@ -176,4 +179,22 @@ Two recorded 360 flips are now used, and the front foot leaves at .066 s.
 standing knee bends as the pushing foot plants, the trailing leg rises behind, the arms swing against the legs. Three different strides
 alternate. From standing the strides are short and quick (11 km/h after 1.2 s), then long and easy (.98 s swing at speed).
 
-Tricks that still borrow a clip: hardflip, inward heelflip, laser flip, shove-its. Impossible, no comply and boneless are still built by hand.
+## Impossible, doubles, laser flip, FS/BS flips, nollie and fakie (29 December, afternoon)
+
+All of it read frame by frame off Adam Shomsky's "Skateology" films (1000 pictures a second).
+
+| Trick | Film | What it shows | What was wrong in the game |
+|---|---|---|---|
+| Impossible | [tT5dlPf4tVs](https://www.youtube.com/watch?v=tT5dlPf4tVs) | The board passes in front of the shin, its underside turned to the toe side from 160 to 300 degrees, and slides along the foot from the tail to the middle and back; the front knee is pulled up high | It turned about one fixed axis |
+| Double flips | [-cjh0INfn0M](https://www.youtube.com/watch?v=-cjh0INfn0M) | The front leg shoots out nearly straight, far past the nose, and stays there while the board goes round | The front foot came back at once |
+| Laser flip | [1epuQUED8qs](https://www.youtube.com/watch?v=1epuQUED8qs) | Both knees come up high and the feet meet over the board | A wide stiff squat |
+| Backside flip | [K3COQZFh5EQ](https://www.youtube.com/watch?v=K3COQZFh5EQ) | Board and body turn together, the chest folds over tucked knees | An ollie's upright body |
+| Frontside flip | [CDkotkkZ154](https://www.youtube.com/watch?v=CDkotkkZ154) | The board stands on end and comes round first; the body follows | Board and body turned as one |
+| Nollie, nollie flip | [vnDYgqe66Fk](https://www.youtube.com/watch?v=vnDYgqe66Fk), [qAcVEFfHhuo](https://www.youtube.com/watch?v=qAcVEFfHhuo) | Hips almost over the popping foot, eyes on the nose | He leaned back and looked behind him |
+| Fakie flip | [UrWtzysZtyo](https://www.youtube.com/watch?v=UrWtzysZtyo) | As off the tail, eyes on the board, hips over the popping foot | Hips too far back |
+
+In the code: `BoardBody.Wrap` is the impossible, from tables read off the film (a guided path, not free physics). `BoardBody.Unturn`: a
+flip with a half turn is solved in the street's frame (a frontside flip is a hardflip, a backside one a varial kickflip) and then written
+down in the skater's own turning frame. `BoardBody.Clear` lifts a steep board that would dip into the ground just after the pop.
+
+Still borrowed: hardflip, inward heelflip and shove-its use other tricks' body clips. No comply and boneless are built by hand.
