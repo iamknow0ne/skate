@@ -7,7 +7,7 @@ public partial class Skate {
   // canonical (regular, off the tail) to this skater
   Vector3 Cv(D3 a)=>new Vector3((float)a.x*fsx,(float)a.y,(float)a.z*fsz); Vector3 Cw(D3 a)=>new Vector3((float)a.x*fsz,(float)a.y*fsx*fsz,(float)a.z*fsx); Quaternion Cq(Dq a)=>new Quaternion((float)a.x*fsz,(float)a.y*fsx*fsz,(float)a.z*fsx,(float)a.w);
   // solving takes a few milliseconds, so it is done while he winds up (the last flight of each kind is where the next search starts); if the real pop turns out different it is solved again
-  class Ahead_ { public Pop p; public float air; public BoardBody b; public volatile bool done; } Ahead_ pre;
+  class Ahead_ { public Pop p; public int turn; public float air; public BoardBody b; public volatile bool done; } Ahead_ pre;
   static readonly int[][] Usual={ new[]{-1,0},new[]{1,0},new[]{0,1},new[]{0,-1},new[]{-1,1},new[]{-1,-1},new[]{1,1},new[]{1,-1},new[]{-1,2},new[]{1,-2},new[]{-2,0},new[]{2,0},new[]{0,2},new[]{0,-2},new[]{-3,0},new[]{3,0},new[]{0,3},new[]{0,-3},new[]{-2,1},new[]{2,-1} };
   void Warm(){ System.Action a=()=>{ foreach(var u in Usual){ var b=new BoardBody(); var p=new Pop{flip=u[0],shuv=u[1]}; b.Pop(BoardBody.Make(Fam(p),-u[0],u[1],.34+.02*Mathf.Abs(u[0])+.02*Mathf.Abs(u[1]),.12,.5,1)); } foreach(int d in new[]{-1,1}){ var b=new BoardBody(); b.Late(d,0,.21,0,.12,.12,1); b=new BoardBody(); b.Late(0,d,.21,0,.12,.12,1); } };
 #if PAVE_WEB
@@ -16,16 +16,18 @@ public partial class Skate {
     System.Threading.Tasks.Task.Run(a);
 #endif
   }
+  // the half turn he is about to make, in the board's own terms (backside is +1), so that the flip can be solved with it. A full turn is left to the body alone
+  int wantT; int WantTurn(Pop p){ if(p.flip==0||p.shuv!=0||p.kind!=0||st==St.Grind) return 0; float x=Inp.c.move.x; if(turnW!=0&&Wind-turnAt<=.13f&&Mathf.Abs(x)<.25f) x=turnW; if(Mathf.Abs(x)<=Tw||wound&&Mathf.Abs(x)>.8f) return 0; return (x>0?1:-1)*(Mir?-1:1)*(p.nose?-1:1); }
   float Hold(float fold,float left)=>Mathf.Max(liftTo+.012f,fold*Mathf.Lerp(.18f,1,SS(-.01f,.21f,left))-.014f);
-  BoardBody.Job Order(Pop p,float air,float fold,out float tc){ Flips(p,air); tc=flipDelay+flipDur; return BoardBody.Make(Fam(p),-p.flip,p.shuv,tc,Hold(fold,air-tc),p.snap,(flips+1)*7919u+(uint)(Mathf.Clamp01(p.snap)*977)+(uint)(Mathf.Clamp01(p.power)*331)); }
+  BoardBody.Job Order(Pop p,float air,float fold,out float tc){ Flips(p,air); tc=flipDelay+flipDur; float ri,fo; Height(p,surf,out ri,out fo); var j=BoardBody.Make(Fam(p),-p.flip,p.shuv,tc,Hold(fold,air-tc),p.snap,(flips+1)*7919u+(uint)(Mathf.Clamp01(p.snap)*977)+(uint)(Mathf.Clamp01(p.power)*331),wantT,air); j.vy=Mathf.Sqrt(2*G*ri); return j; }
   void Presolve(Pop p){
 #if !PAVE_WEB
-    if(p.flip==0&&p.shuv==0) return; if(ax!=0){ int d=(Mir?-ax:ax)<0?-1:1; if(p.flip!=0&&(p.flip<0)==(d<0)&&Mathf.Abs(p.flip)<3) p.flip+=d; else if(p.flip==0&&Mathf.Abs(p.shuv)<3) p.shuv+=p.shuv>0?1:-1; } if(pre!=null&&pre.p.flip==p.flip&&pre.p.shuv==p.shuv&&pre.p.nose==p.nose) return; float r,f; Height(p,surf,out r,out f); float lt=liftTo; liftTo=0; var a=new Ahead_{p=p,air=2*Mathf.Sqrt(2*r/G)}; float tc; var j=Order(p,a.air,f,out tc); liftTo=lt; pre=a; System.Threading.Tasks.Task.Run(()=>{ var b=new BoardBody(); b.Pop(j); a.b=b; a.done=true; });
+    if(p.flip==0&&p.shuv==0) return; if(ax!=0){ int d=(Mir?-ax:ax)<0?-1:1; if(p.flip!=0&&(p.flip<0)==(d<0)&&Mathf.Abs(p.flip)<3) p.flip+=d; else if(p.flip==0&&Mathf.Abs(p.shuv)<3) p.shuv+=p.shuv>0?1:-1; } wantT=WantTurn(p); if(pre!=null&&pre.p.flip==p.flip&&pre.p.shuv==p.shuv&&pre.p.nose==p.nose&&pre.turn==wantT) return; float r,f; Height(p,surf,out r,out f); float lt=liftTo; liftTo=0; var a=new Ahead_{p=p,turn=wantT,air=2*Mathf.Sqrt(2*r/G)}; float tc; var j=Order(p,a.air,f,out tc); liftTo=lt; pre=a; System.Threading.Tasks.Task.Run(()=>{ var b=new BoardBody(); b.Pop(j); a.b=b; a.done=true; });
 #endif
   }
-  void Launch(Pop p){ fsx=Mir?-1:1; fsz=p.nose?-1:1; float tc; var j=Order(p,ttg,liftK,out tc); BoardBody b=null; if(pre!=null&&pre.p.flip==p.flip&&pre.p.shuv==p.shuv&&Mathf.Abs(pre.air-ttg)<.035f){ for(int i=0;i<40&&!pre.done;i++) System.Threading.Thread.Sleep(1); if(pre.done&&pre.b.FP!=null&&Mathf.Abs((float)pre.b.J.hc-(float)j.hc)<.05f) b=pre.b; } pre=null;
+  void Launch(Pop p){ fsx=Mir?-1:1; fsz=p.nose?-1:1; wantT=WantTurn(p); float tc; var j=Order(p,ttg,liftK,out tc); BoardBody b=null; if(p.kind==1){ b=new BoardBody(); b.Wrap(j); pre=null; Begin(b,0,(float)j.hc); return; } if(pre!=null&&pre.turn==wantT&&pre.p.flip==p.flip&&pre.p.shuv==p.shuv&&Mathf.Abs(pre.air-ttg)<.035f){ for(int i=0;i<40&&!pre.done;i++) System.Threading.Thread.Sleep(1); if(pre.done&&pre.b.FP!=null&&Mathf.Abs((float)pre.b.J.hc-(float)j.hc)<.05f) b=pre.b; } pre=null;
 #if PAVE_WEB
-    b=Flights.Pick(-p.flip,p.shuv,tc,flips);
+    b=(wantT!=0?Flights.Pick(-p.flip,wantT*10,tc,flips):null)??Flights.Pick(-p.flip,p.shuv,tc,flips);
 #endif
     if(b==null){ b=new BoardBody(); b.Pop(j); } Begin(b,0,(float)j.hc);
 #if PAVE_WEB

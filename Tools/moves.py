@@ -33,6 +33,8 @@ C=dict(
  tre1=(32279,'trick',34,59,None,44,57),tre2=(5987,'trick',2,44,None,12,23),
  half1=(39218,'spin',2,56,None,14,29),half2=(39280,'spin',116,170,None,129,140),half3=(10920,'spin',58,106,None,72,83),half4=(16114,'spin',10,62,None,27,36),half5=(37793,'spin',280,330,None,293,305),
  khalf1=(52159,'spin',108,156,None,124,137),khalf2=(6677,'spin',50,89,None,62,74),
+ # a folded backside turn over tucked knees (BS flips), a front leg thrown far forward (double flips), a high tucked jump (nollies)
+ bk1=(24836,'spin',2,52,None,12,27),dbl1=(22455,'trick',4,44,None,14,25),nol1=(12301,'trick',80,130,None,91,105),
  push2=(10775,'push2',24,119,'L'),push3=(6678,'push2',0,61,'L'))
 # share of a half turn done, from the pop to the landing: the board waits for the shoulders, then comes round (measured on the seven clips; the same table is in SkateAir.cs)
 TU=np.array([0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1.]); TC=np.array([0,.012,.05,.13,.26,.42,.59,.74,.86,.95,1.])
@@ -95,6 +97,28 @@ def build(D,only=None,log=True):
             s=np.sign((qs[k]*qs[k-1]).sum(-1)); s[s==0]=1; qs[k]*=s[:,None]
         A[:,3:35]=qs.reshape(len(A),32); out[n]=(kind,pop-a if kind in('trick','spin') else 0,land-a if kind in('trick','spin') else 0,A,Y[a:b+1])
         if log: print(f'{n:7s} row {row} front {f} frames {len(A)} pop {pop-a} ({(pop-a)/30:.2f}s) land {land-a} (air {(land-pop)/30:.2f}s) hips {A[0,1]:.2f} low {A[:,1].min():.2f} high {A[:,1].max():.2f} twist {np.degrees(yaw[min(land+1,T-1)]-yaw[a]):.0f} {sense.get(n,"")}')
+    # a backside flip: a real take-off, going over in six frames into the folded turn; the arms stay mostly those of the take-off
+    def splice(w,air):
+        kd,pw,lw,Aw,Yw=out[w]; _,pa,la,Aa,Ya=out[air]; rows=[Aw[i] for i in range(pw)]
+        for i in range(len(Aa)-pa):
+            j=pw+i*(lw-pw)/(la-pa) if i<=la-pa else lw+i-(la-pa); j=min(j,len(Aw)-1); k=min(int(j),len(Aw)-2); q0=Aw[k]*(1-(j-k))+Aw[k+1]*(j-k); q1=Aa[pa+i].copy(); a0=min(1,i/6); a0=a0*a0*(3-2*a0)
+            for b in range(8):
+                z=slice(3+b*4,7+b*4)
+                if q0[z]@q1[z]<0: q1[z]*=-1
+            wt=np.full(65,float(a0)); wt[27:35]*=.3; wt[53:65]*=.3; wt[1]*=.40; rows.append(q0*(1-wt)+q1*wt)
+        return (kd,pw,pw+la-pa,np.array(rows,np.float32),Ya)
+    # two recordings end badly just after touching down (a squat on a box; cut three frames later): they borrow the landing of their twin
+    def tail(w,src):
+        kd,pw,lw,Aw,Yw=out[w]; _,ps,ls,As,Ys=out[src]; rows=[Aw[i] for i in range(lw-4)]
+        for i in range(-4,len(As)-ls):
+            q0=Aw[min(lw+i,len(Aw)-1)]; q1=As[ls+i].copy(); a0=min(1,max(0,(i+4)/8)); a0=a0*a0*(3-2*a0)
+            for b in range(8):
+                z=slice(3+b*4,7+b*4)
+                if q0[z]@q1[z]<0: q1[z]*=-1
+            rows.append(q0*(1-a0)+q1*a0)
+        return (kd,pw,lw,np.array(rows,np.float32),Ys)
+    if 'heel2' in out: out['heel2']=tail('heel2','heel1'); out['tre1']=tail('tre1','tre2')
+    if 'bk1' in out: out['bk2']=splice('half5','bk1'); out['bk3']=splice('half1','bk1'); del out['bk1']
     return out
 if __name__=='__main__':
     D={k[1]:v for k,v in pickle.load(open(sys.argv[1],'rb')).items()}; O=build(D)

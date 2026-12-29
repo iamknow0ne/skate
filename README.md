@@ -27,7 +27,7 @@ Open `Builds/Pave.app`, or open the project in Unity, load `Assets/Pave/Scenes/P
 | Marker: set; return | D-pad down; up | T; R |
 | Slow motion; camera; replay | R1; R3; Create | F; C; Tab |
 
-On a phone: the left thumb steers, pushes (up) and brakes (down). The right thumb crouches him while it rests on the screen, and the swipe names the trick: up for an ollie, up-left kickflip, up-right heelflip, sideways shove-it, down-right then up-left 360 flip. Manual, Grab and Slide are buttons. Phones run without the live cloth shirt.
+On a phone: the left thumb steers, pushes (up) and brakes (down). The right thumb crouches him while it rests on the screen, and the swipe names the trick: up for an ollie, up-left kickflip, up-right heelflip, sideways shove-it, down-right then up-left 360 flip. A quick swipe down, let go, pops off the nose: a nollie, or a fakie ollie when he rides switch; down-left and down-right flip it. Hold the left thumb sideways during a flip for a backside or frontside flip. Manual, Grab and Slide are buttons. Phones run without the live cloth shirt.
 
 ## Session and score
 Free skate has no clock. A session lasts two minutes from the first roll: a line is worth the sum of its tricks times the number of clean landings, repeats pay less, and a fall loses it. R starts again.

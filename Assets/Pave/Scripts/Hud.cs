@@ -121,7 +121,7 @@ public class Hud : MonoBehaviour { public static Hud I; static readonly Color In
     "Kickflip · heelflip","down, then up-left · up-right","Space with ← · →,  or ↓ then ↑← · ↑→","swipe up-left · up-right",
     "Shove-it","down, round to one side, let go","Space with ↓,  or ↓ then ← or →","swipe left or right",
     "360 flip","down-right, round to up-left","Space with ↑←,  or ↓→  ↓←  ↑←","drag down-right, swipe up-left",
-    "Nollie","up first, then down","↑ then ↓","",
+    "Nollie, fakie","up first, then down","↑ then ↓","swipe down, let go",
     "Grind, slide","ollie onto an edge","ollie onto an edge","ollie onto an edge",
     "Manual","right stick held half way","mouse held half way","hold Manual",
     "Powerslide","L1","Shift","hold Slide",

@@ -9,6 +9,8 @@ public partial class Rider { float tz,tx,ty,low,hz,flE,slW,dropW,bendT,landY,lan
   void Trunk(int m,bool air,bool gr,bool man,bool wnd,float w01,float dt){ float e=1-Mathf.Exp(-dt*11); float z=0,x=0,y=0,lo=0,h=0; var ib=Quaternion.Inverse(bas);
     // flips: a kickflip is flicked off the toes with the chest over them, a heelflip off the heel, weight back and chest opening to the front
     int fl=wnd?s.Pend.flip:air&&s.popped?s.Cur.flip:0; flE=Mathf.MoveTowards(flE,fl==0?0:-Mathf.Sign(fl)*(wnd?w01*.45f:Mathf.Sin(Mathf.Clamp01(.18f+airU*.95f)*Mathf.PI)),dt*7); if(flE>0){ z+=10*flE; y-=8*flE; } else { z+=17*flE; y-=30*flE; h+=.03f*flE; }
+    // popping off the nose: the hips go out over it; in a nollie the shoulders open to the front as well (footage, docs/motion.md)
+    { bool ld=s.fl.loading&&s.st==St.Roll; bool nz=wnd?s.windNose:ld?s.fl.nose:air&&s.popped&&s.popNose; float nw=!nz?0:wnd?Mathf.Max(w01,s.windFrom*.8f):ld?s.fl.load*.8f:1-SS(.18f,.75f,airU); h+=.15f*nw; if(!s.sw){ x+=7*nw; y+=26*nw; } }
     if(gr){ if(s.grindT<dt*2||gK<0){ gK=0; for(int i=0;i<GK.Length;i++) if(s.gName.IndexOf(GK[i],System.StringComparison.Ordinal)>=0){ gK=i; break; } gJit=Random.value*60; } var g=GS[gK]; lo=g[0]; h=g[1]; x=g[2]; z=g[3]; y=g[4];
       var td=ib*Vector3.ProjectOnPlane(s.vel,Vector3.up).normalized; if(gK>=10){ var ch=new Vector3(m,0,0); y=-m*Mathf.Clamp(Vector3.SignedAngle(ch,td,Vector3.up),-38,38); }
       // balance: he tips towards the side he is losing, hips and arms go after it in small quick corrections
