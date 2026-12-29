@@ -129,3 +129,28 @@ finishes up behind him. The game used to turn it flat inside the tilt, which loo
 
 The boneless, wallride, grabs and the smith, feeble, salad, suski, willy and overcrook grinds follow the usual
 definitions of those tricks. They were not measured from film.
+
+## One body, not a string of clips (29 December)
+
+A swipe on a phone looked rigid. `FluidTest` plays that swipe and writes every joint down 60 times a second;
+`Tools/fluid.py <name>` turns it into how hard each joint is jerked, in m/s2. What it showed, and what was changed:
+
+- **No crouch.** The swipe went from standing to the pop in 0.165 s. The wind-up (`Skate.Wind`) now lasts 0.285 s from
+  standing and 0.20 s when he is already down. His hips sink about 8 cm, which is as much as gravity allows in that time.
+- **Stops at every cut.** One recording handed over to the next at a new speed. `RiderGlide.cs` carries the pose *and the
+  speed* of every joint across, and lets the difference die away like a damped spring. The arms and head follow later
+  than the trunk.
+- **The pop hung for 50 ms.** The board stood on its tail while the body left. It now leaves at the body's speed, the nose
+  goes on rising to 41 to 50 degrees, and the back heel lifts as the tail strikes, so the leg is long enough.
+- **A slam before every landing.** `Touch()` took the last step of the fall for an obstacle and folded the legs again.
+
+| Ollie from a quick swipe, worst jerk | before | after |
+|---|---|---|
+| hips, around the pop | 156 | 64 |
+| hands, around the pop | 440 | 113 |
+| hips, landing | 115 | 31 |
+| hands, landing | 226 | 72 |
+
+On a phone the flips used to be solved at the moment of the pop, which stopped the picture. `Flights.Bake` solves them
+beforehand on the Mac into `Resources/flights.bytes`. Run it again (`Flights.Bake` in play mode) after any change to
+`BoardBody.cs`, `Height` or `Flips`.

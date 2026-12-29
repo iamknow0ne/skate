@@ -40,7 +40,13 @@ public class Vfx : MonoBehaviour { public static Vfx I; public static float amou
   // where the board bears on the edge: under one hanger or both, or along the wood
   void Touch(out Vector3 a,out Vector3 c,out bool wd){ var b=Rider.I.board; string n=Sfx.gn; wd=n.Contains("slide"); if(wd){ float z=n.Contains("noseblunt")?.26f:n.Contains("blunt")?-.26f:n.Contains("nose")?.29f:n.Contains("tail")?-.29f:0; var p=new Vector3(0,z==0?.080f:.105f,z); a=b.TransformPoint(p+Vector3.right*.06f); c=b.TransformPoint(p-Vector3.right*.06f); return; } bool nose=n.Contains("nosegrind")||n.Contains("crook")||n.Contains("willy"),tail=n.Contains("5-0")||n.Contains("smith")||n.Contains("feeble")||n.Contains("salad")||n.Contains("suski"); a=b.TransformPoint(new Vector3(0,.016f,(tail?-1:1)*Skate.WB/2)); c=b.TransformPoint(new Vector3(0,.016f,(nose?1:-1)*Skate.WB/2)); }
   float qs,qd,qb,gust; Vector3 bp0,bv0,pv0,pp0; float rolled,puffCd;
-  static double ms; static long gb; void Update(){ long t0=System.Diagnostics.Stopwatch.GetTimestamp(),m0=System.GC.GetAllocatedBytesForCurrentThread(); Run(); ms+=((System.Diagnostics.Stopwatch.GetTimestamp()-t0)*1000.0/System.Diagnostics.Stopwatch.Frequency-ms)*.02; gb+=System.GC.GetAllocatedBytesForCurrentThread()-m0; }
+  static double ms; static long gb; void Update(){
+#if UNITY_EDITOR
+    long t0=System.Diagnostics.Stopwatch.GetTimestamp(),m0=System.GC.GetAllocatedBytesForCurrentThread(); Run(); ms+=((System.Diagnostics.Stopwatch.GetTimestamp()-t0)*1000.0/System.Diagnostics.Stopwatch.Frequency-ms)*.02; gb+=System.GC.GetAllocatedBytesForCurrentThread()-m0;
+#else
+    Run();
+#endif
+  }
   void Run(){ if(!dust) return; dt=Time.deltaTime; if(dt<=0) return; var b=Rider.I.board; var bp=b.position; if(++gt%4==0) Ground(bp); float sp=Sfx.sp; if(Replay.on) sp=Vel.magnitude; var st=Sfx.st; var g=Of(Sfx.sf); gust=Mathf.PerlinNoise(Time.time*7,3);
     if(!Replay.on){ if(was&&!s.pushing&&st==St.Roll){ foot=Low(); Kick(foot,g,1); } was=s.pushing; }
     if(st==St.Grind&&sp>.5f){ Touch(out var a,out var c,out bool wd); var v=Vel; bool m=Sfx.gk==1; if(!wd){ qs+=dt*sp*(m?11f:2.2f)*Mathf.Max(0,gust*2.2f-.55f); while(qs>1){ qs--; Spark(Random.value<.5f?a:c,v,m?1.25f:.9f); } } qd+=dt*sp*(wd?m?1.3f:2.4f:m?.35f:3.0f); while(qd>1){ qd--; var k=wd?m?paint:wood:m?metal:Of("pierre").c; Dust(Random.value<.5f?a:c,v*.22f,.22f,k,wd?.13f:m?.05f:.17f,wd?.16f:.18f,.75f); } qb+=dt*sp*(wd?.8f:m?0:.9f); while(qb>1){ qb--; Bit(Random.value<.5f?a:c,v*.45f,.55f,wd?wood:Of("pierre").c,wd?.0055f:.0035f,.7f); } }

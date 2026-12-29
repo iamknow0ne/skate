@@ -8,8 +8,8 @@ public partial class Skate {
   // truck: pivot axis 18 degrees, so tan(steer)=tan(18)*sin(deck tilt) on each axle and the turn's radius is wheelbase/(2 tan(steer)): 0.97 m with the deck right over at 35 degrees
   const float Piv=.32492f,TiltMax=35; public float tilt,truckYaw; float tiltV,hardT; bool brk; // tilt: how far the deck leans on its trucks, truckYaw: how far each axle turns for it (degrees)
   public const float MuS=.85f,MuK=.35f; public static float Fric=1; // Fric 0 takes the losses away, for the tests
-  void Roll(Cmd c,float dt,bool fire,Pop p){ vert=false; if(landT<=dt*1.5f||landT>=9&&popT>=9&&landT<=9+dt*1.5f&&popT<=9+dt*1.5f){ coyote=0; rockA=0; kt=0; steep=false; brk=false; hardT=0; tilt=tiltV=0; if(landT>=9){ kap=0; gn=Up; lipSeen=false; bowlT=9; sc=null; } if(fl.ago<.10f&&wind<0&&Inp.touch==null){ wind=0; windFrom=.4f; pend=fl.fired; armT=0; ax=0; fl.ago=9; pushT=-1; } } // a pop asked for just before the wheels touched
-    if(wind>=0&&wind<.11f&&fl.Late(c.flick,Mir,ref pend)){ ax=0; armT=0; }
+  void Roll(Cmd c,float dt,bool fire,Pop p){ vert=false; if(landT<=dt*1.5f||landT>=9&&popT>=9&&landT<=9+dt*1.5f&&popT<=9+dt*1.5f){ coyote=0; rockA=0; kt=0; steep=false; brk=false; hardT=0; tilt=tiltV=0; if(landT>=9){ kap=0; gn=Up; lipSeen=false; bowlT=9; sc=null; } if(fl.ago<.10f&&wind<0&&Inp.touch==null){ wind=0; windFrom=.4f; Wind=.215f; pend=fl.fired; armT=0; ax=0; fl.ago=9; pushT=-1; } } // a pop asked for just before the wheels touched
+    if(wind>=0&&wind<Wind-.055f&&fl.Late(c.flick,Mir,ref pend)){ ax=0; armT=0; }
     if(rockA>0){ Lip(c,dt); return; } var up=Up; if(Vector3.Dot(gn,up)<.94f){ gn=up; kap=0; } if(wind>=Wind&&(up.y<.72f||steep||ahead<vel.magnitude*.75f)){ WallPop(c); return; }
     if(coyote>0){ vel+=Vector3.down*G*dt; pos+=vel*dt; Contact(dt); return; } // the wheels have just left an edge: he falls, and may still pop for 80 ms
     var f=Fwd; float vl=Vector3.Dot(vel,f);
