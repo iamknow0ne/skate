@@ -211,3 +211,19 @@ The no comply and the boneless follow paths read off the film, like the impossib
 on top they still use the older script. `kick2` was taken out of the double flips and never given to the hardflip: it is a frontside half turn, and left him twisted.
 
 There is no recorded clip of a real hardflip, inward heelflip, no comply or boneless in the set: their bodies are the nearest real clips, steered by the feet.
+
+## 30 December: weight (how the big games do it, and what Pavé does now)
+
+What was learnt:
+- *skate.* (EA Black Box). Scott Blackwood explains that the captured movement is only a target: every joint is a motor whose strength can be set between limp and exact, and the pop comes from forces on the board. https://www.gamedeveloper.com/design/new-tricks-scott-blackwood-talks-i-skate-i-and-i-skate-2-i-
+- *Skater XL* (Easy Day). The board is simulated; hundreds of short pieces of motion capture are blended around it as the player moves. https://store.steampowered.com/news/posts/?appids=962730
+- *Session* (Crea-ture). They gave up mirroring for switch, scaled the landing with the height, and reworked camera and posture. https://www.kickstarter.com/projects/100195109/session-skateboarding-simulation-game-by-crea-ture/posts/2403455 (read only as a search summary)
+
+What Pavé does:
+1. `RiderMuscle.cs`: pelvis, chest, head, upper arms and forearms each have a turning speed of their own and are driven towards the recording by a spring with a limited push. The hips' acceleration acts on them: arms float in the fall, chest and arms are pressed down on landing. Knees are hinges with human limits and a limited speed.
+2. `RiderArc.cs`: his centre of mass (15 body parts, Winter's shares) flies the arc of the jump. The wind-up ends at the take-off speed. Before, he touched down at about 0.7 m/s after a 27 cm jump; now about 2, as a falling body does.
+3. `RiderGlide.cs`, `About`: when he lands backwards the board's axes turn round, and the remembered pose now turns with them. Before, his whole body faced the wrong way for one frame after every 180.
+4. The trunk may only bend as far as his knees do; arms hang instead of turning with the chest; in a push they swing against the legs.
+5. On a tall screen the camera stands a third further back and higher.
+
+`AsSeen.cs` checks it: `Go` films a string of tricks through the game's own camera, `Soak` plays at random and lists every movement a body cannot make (shoulders, hips and head over 1500 deg/s, hands over 9 m/s, bows on straight legs, crossed knees, jolts).

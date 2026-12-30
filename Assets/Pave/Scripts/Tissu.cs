@@ -1,7 +1,7 @@
 using UnityEngine; using System.Collections.Generic;
 namespace Pave {
 // The tee is live from the ribs down: a cage of cloth points hangs from the chest, lies on the hips and thighs, is pushed by the wind and trails behind the movement. It carries the shirt as extra bones, so no mesh is touched after the start.
-public class Tissu : MonoBehaviour { public static Tissu I; public static bool on=true; public static string Info=""; public static void Off(){ if(I) I.still=true; } bool still; // a slow machine keeps the plain shirt
+public class Tissu : MonoBehaviour { public static Tissu I; public static bool on=true; public static string Info=""; public static void Off(){ if(I) I.still=true; } public static bool lite; bool still; // a slow machine keeps the plain shirt
   const int R=6,S=16,N=R*S; static readonly float[] ry={1.205f,1.13f,1.055f,.985f,.920f,.862f},pull={1,.22f,.10f,.055f,.035f,.028f};
   readonly Vector3[] x=new Vector3[N],p=new Vector3[N],v=new Vector3[N],tg=new Vector3[N],b0=new Vector3[N]; readonly float[] dn=new float[N],rg=new float[N]; readonly Quaternion[] q0=new Quaternion[N]; readonly Transform[] bt=new Transform[N]; Transform[] sk; Matrix4x4[] sb,sm; readonly int[] wi=new int[N*4]; readonly float[] ww=new float[N*4]; Vector3 last; float clk;
   class Cap{ public Transform a,b; public Vector3 pa,pb,A,B; public float ra,rb; } readonly List<Cap> cap=new List<Cap>();
@@ -26,10 +26,10 @@ public class Tissu : MonoBehaviour { public static Tissu I; public static bool o
   // called by the skater once his bones are where they belong
   public void Step(float dt,Vector3 wind){ if(bt[0]==null||dt<=0) return; clk+=dt; for(int i=0;i<sk.Length;i++) if(sk[i]) sm[i]=sk[i].localToWorldMatrix*sb[i]; for(int e=0;e<N;e++){ var t=Vector3.zero; for(int k=e*4;k<e*4+4;k++) if(ww[k]>0) t+=sm[wi[k]].MultiplyPoint3x4(b0[e])*ww[k]; tg[e]=t; }
     bool cut=(tg[0]-last).sqrMagnitude>.6f; last=tg[0]; if(cut||still) for(int e=0;e<N;e++){ x[e]=tg[e]; v[e]=Vector3.zero; } foreach(var c in cap){ c.A=c.a.TransformPoint(c.pa); c.B=c.b.TransformPoint(c.pb); }
-    if(!still){ int Z=dt>.012f?2:1; float h=dt/Z; for(int z=0;z<Z;z++){ for(int s=0;s<S;s++){ v[s]=(tg[s]-x[s])/((Z-z)*h); p[s]=x[s]+v[s]*h; }
+    if(!still){ int Z=lite?dt>.024f?2:1:dt>.012f?2:1; float h=dt/Z; for(int z=0;z<Z;z++){ for(int s=0;s<S;s++){ v[s]=(tg[s]-x[s])/((Z-z)*h); p[s]=x[s]+v[s]*h; }
         for(int j=1;j<R;j++){ float pl=1-Mathf.Pow(1-pull[j],h*120); for(int s=0;s<S;s++){ int e=j*S+s; var rel=v[e]-wind; float sp=rel.magnitude,fl=Mathf.Min(sp,9)*(.12f+.11f*j); var a=Vector3.down*9.81f-rel*(.5f+.09f*sp)+new Vector3(Mathf.Sin(clk*23+j*1.7f+s*1.3f),0,Mathf.Sin(clk*19+j*2.1f+s*.9f))*fl; p[e]=Vector3.Lerp(x[e]+(v[e]+a*h)*h,tg[e],pl); } }
-        for(int it=0;it<3;it++){ for(int j=1;j<R;j++) for(int s=0;s<S;s++){ int e=j*S+s; Pull(ref p[e-S],ref p[e],dn[e],.42f,1.02f,j==1?0:.4f); Pull(ref p[e],ref p[j*S+(s+1)%S],rg[e],.60f,1.03f,.5f); }
-          if(it>0) foreach(var c in cap){ var d=c.B-c.A; float iv=1/Mathf.Max(d.sqrMagnitude,1e-6f); for(int e=S;e<N;e++){ var g=p[e]-c.A; float t=Mathf.Clamp01(Vector3.Dot(g,d)*iv); g-=d*t; float r=Mathf.Lerp(c.ra,c.rb,t),m=g.sqrMagnitude; if(m<r*r&&m>1e-8f){ g*=r/Mathf.Sqrt(m)-1; g.y*=g.y>0?.25f:1; p[e]+=g; } } } }
+        for(int it=lite?1:0;it<3;it++){ for(int j=1;j<R;j++) for(int s=0;s<S;s++){ int e=j*S+s; Pull(ref p[e-S],ref p[e],dn[e],.42f,1.02f,j==1?0:.4f); Pull(ref p[e],ref p[j*S+(s+1)%S],rg[e],.60f,1.03f,.5f); }
+          if(it>(lite?1:0)) foreach(var c in cap){ var d=c.B-c.A; float iv=1/Mathf.Max(d.sqrMagnitude,1e-6f); for(int e=S;e<N;e++){ var g=p[e]-c.A; float t=Mathf.Clamp01(Vector3.Dot(g,d)*iv); g-=d*t; float r=Mathf.Lerp(c.ra,c.rb,t),m=g.sqrMagnitude; if(m<r*r&&m>1e-8f){ g*=r/Mathf.Sqrt(m)-1; g.y*=g.y>0?.25f:1; p[e]+=g; } } } }
         for(int e=0;e<N;e++){ if(e>=S){ var o=p[e]-tg[e]; float m=o.magnitude,mx=.05f+.10f*(e/S)/(R-1); if(m>mx) p[e]=tg[e]+o*(mx/m); v[e]=Vector3.ClampMagnitude((p[e]-x[e])/h*.975f,30); } x[e]=p[e]; } } }
     var top=t1.rotation*r1; var low=t0.rotation*r0; for(int j=0;j<R;j++){ var rf=Quaternion.Slerp(top,low,j/(R-1f)); for(int s=0;s<S;s++){ int e=j*S+s; bt[e].SetPositionAndRotation(x[e],Quaternion.RotateTowards(rf,Face(j,s)*q0[e],j==0?25:50)); } } } Transform t0,t1; Quaternion r0,r1; }
 }

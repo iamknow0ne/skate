@@ -19,6 +19,7 @@ public partial class Skate {
 #endif
   }
   // the half turn he is about to make, in the board's own terms (backside is +1), so that the flip can be solved with it. A full turn is left to the body alone
+  public float PopSpeed(Pop p){ float r,f; Height(p,surf,out r,out f); return Mathf.Sqrt(2*G*r); }
   int wantT; int WantTurn(Pop p){ if(p.flip==0||p.shuv!=0||p.kind!=0||st==St.Grind) return 0; float x=Inp.c.move.x; if(turnW!=0&&Wind-turnAt<=LetGo&&Mathf.Abs(x)<.25f) x=Mathf.Clamp(turnW,-.79f,.79f); if(Mathf.Abs(x)<=Tw||wound&&Mathf.Abs(x)>.8f) return 0; return (x>0?1:-1)*(Mir?-1:1)*(p.nose?-1:1); }
   float Hold(float fold,float left)=>Mathf.Max(liftTo+.012f,fold*Mathf.Lerp(.18f,1,SS(-.01f,.21f,left))-.014f);
   BoardBody.Job Order(Pop p,float air,float fold,out float tc){ Flips(p,air); tc=flipDelay+flipDur; float ri,fo; Height(p,surf,out ri,out fo); var j=BoardBody.Make(Fam(p),-p.flip,p.shuv,tc,Hold(fold,air-tc),p.snap,(flips+1)*7919u+(uint)(Mathf.Clamp01(p.snap)*977)+(uint)(Mathf.Clamp01(p.power)*331),wantT,air); j.vy=Mathf.Sqrt(2*G*ri); return j; }
