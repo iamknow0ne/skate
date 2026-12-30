@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Street skateboarding on the real streets of Paris: Place de la République and the Canal Saint-Martin, in your browser.">
+<meta name="theme-color" content="#0e1321">
+<title>Pavé</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="home-180.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pavé">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:Barlow;src:url(title.ttf);font-weight:800}
+@font-face{font-family:Barlow;src:url(text.ttf);font-weight:500}
+html,body{margin:0;height:100%;background:#0e1321;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(7vw,24px,env(safe-area-inset-right)) max(8vh,28px) max(7vw,24px,env(safe-area-inset-left));color:#f7f2e6;font:500 clamp(16px,1.6vw,22px)/1.45 Barlow,sans-serif;background:#0e1321;transition:opacity .5s}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#load.off{opacity:0;pointer-events:none}
+h1{font-weight:800;font-size:clamp(84px,17vw,240px);line-height:.8;margin:0 0 .16em -.03em;letter-spacing:-.01em}
+#bar{height:4px;background:#ffffff26;margin:18px 0 16px;max-width:720px}#bar i{display:block;height:100%;width:0;background:#e35438}
+#msg{min-height:1.5em}small{display:block;margin-top:14px;color:#f7f2e6a6;font-size:14px;max-width:760px}small a{color:inherit}
+</style>
+<script data-hostin-sync defer src="/vitrail/saves/game-v1.js"></script>
+<script>
+(function(){
+ try{
+  if(self!==top||!localStorage.getItem('hostin.cloud.v1'))return
+  const flag='hostin-start:'+location.pathname
+  const until=Number(sessionStorage.getItem(flag))
+  sessionStorage.removeItem(flag)
+  if(until>Date.now())return
+  window.__hostinStart=function(){
+   sessionStorage.setItem(flag,String(Date.now()+30000))
+   location.reload()
+  }
+  sessionStorage.setItem(flag,'0')
+  window.__hostinCheck=true
+  window.__hostinTimeout=setTimeout(window.__hostinStart,15000)
+  document.write('<style>body{background:#090c20;color:#e3efff;font:16px system-ui}</style><body><p style="text-align:center;margin:20vh auto">Cloud · Vérification…</p><template id="hostin-wait">')
+ }catch{}
+})()
+</script>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas><div id="safe"></div>
+<div id="load"><h1>Pavé</h1><div id="msg">Street skateboarding on the real streets of Paris</div><div id="bar"><i></i></div>
+<small>Map data: <a href="https://opendata.paris.fr">Ville de Paris</a> (ODbL), © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), IGN BD TOPO (Licence Ouverte 2.0). Surfaces: Poly Haven (CC0). <a href="https://github.com/iamknow0ne/skate">Source</a></small></div>
+<script>
+const $=q=>document.querySelector(q),bar=$('#bar i'),msg=$('#msg'),V='202612301649';
+const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)); window.pavePhone=phone; if(phone) document.body.classList.add('phone');
+const base=(phone&&window.PAVE_PHONE_BUILD!==false?'phone/':'')+'Build/';
+const fail=t=>{ msg.textContent=t; bar.style.background='#7a8190'; };
+let got=0,all=1;
+// files are stored gzipped; the browser unpacks them as they arrive
+async function again(name){ for(let i=0;;i++) try{ return await get(name); }catch(e){ if(i>3) throw e; await new Promise(r=>setTimeout(r,700*(i+1))); } } // a dropped connection gets another go
+async function get(name,size){ const r=await fetch(base+name+'.gz?v='+V); if(!r.ok) throw Error(name+' '+r.status); const rd=r.body.getReader(); const s=new ReadableStream({async pull(c){ const {done,value}=await rd.read(); if(done){ c.close(); return; } got+=value.length; bar.style.width=(got/all*70).toFixed(1)+'%'; c.enqueue(value); }}); const type=name.endsWith('.wasm')?'application/wasm':name.endsWith('.js')?'text/javascript':'application/octet-stream'; const b=await new Response(s.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':type}}).blob(); return URL.createObjectURL(new Blob([b],{type})); }
+(async()=>{ if(phone&&window.PAVE_PHONE_BUILD===false) return fail('The phone version is on its way. For now, open this page on a computer.'); const gl=document.createElement('canvas').getContext('webgl2'); if(!gl) return fail('This browser cannot run WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.'); if(!('DecompressionStream' in window)) return fail('This browser is too old for the game. Please update it.');
+ try{ const m=await (await fetch(base+'files.json?v='+V)).json(); all=m.total; const [d,w,f,l]=await Promise.all([m.data,m.code,m.framework,m.loader].map(again));
+  await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=l; s.onload=ok; s.onerror=no; document.body.appendChild(s); });
+  msg.textContent='Unpacking'; const c=$('#c'); const dpr=Math.min(window.devicePixelRatio||1,phone?2:1.6);
+  const u=await createUnityInstance(c,{dataUrl:d,codeUrl:w,frameworkUrl:f,streamingAssetsUrl:new URL('StreamingAssets',document.baseURI).href,companyName:'hostin',productName:'Pave',productVersion:V,matchWebGLToCanvasSize:true,devicePixelRatio:dpr,autoSyncPersistentDataPath:true,showBanner:(t,k)=>console.log(k,t)},p=>bar.style.width=(70+p*30)+'%');
+  window.paveSafe=()=>{ const s=getComputedStyle($('#safe')),k=c.width/Math.max(1,c.clientWidth); return [s.paddingLeft,s.paddingTop,s.paddingRight,s.paddingBottom].map(v=>(parseFloat(v)||0)*k); };
+  window.pave=u; for(const x of [d,w,f,l]) URL.revokeObjectURL(x); $('#load').classList.add('off'); document.body.classList.add('ready'); c.focus(); setTimeout(()=>document.body.classList.remove('ready'),30000);
+ }catch(e){ console.error(e); fail('The game could not start: '+(e.message||e)); } })();
+// a thumb that lands near the edge steers him; it does not leave the page
+if(phone){ $('#c').addEventListener('touchstart',e=>{ const x=e.changedTouches[0].clientX; if(x<32||x>innerWidth-32) e.preventDefault(); },{passive:false}); $('#c').addEventListener('webglcontextlost',()=>{ const n=+sessionStorage.lost||0; if(Date.now()-n>60000){ sessionStorage.lost=Date.now(); location.reload(); } }); for(const g of ['gesturestart','dblclick']) addEventListener(g,e=>e.preventDefault(),{passive:false}); }
+addEventListener('contextmenu',e=>e.preventDefault()); addEventListener('keydown',e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Tab'].includes(e.key)) e.preventDefault(); });
+</script>
+</body>
+</html>
